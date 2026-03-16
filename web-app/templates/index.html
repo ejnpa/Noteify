@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página Inicial - Noteify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Noteify">
+        </div>
+
+        <nav class="menu">
+            <a href="/" class="ativo">Página Inicial</a>
+            <a href="/contactos">Contactos</a>
+            
+            {# Só mostra estes menus se o utilizador estiver logado #}
+            {% if session['utilizador_nome'] %}
+                <a href="/apontamentos">Apontamentos</a>
+                <a href="/upload">Upload</a>
+                <a href="/disciplinas">Disciplinas</a>
+            {% endif %}
+        </nav>
+
+        <div class="topo-botoes">
+            {% if session['utilizador_nome'] %}
+                <span style="margin-right: 15px;">Bem-vindo, <strong>{{ session['utilizador_nome'] }}</strong>!</span>
+                <a href="/logout" class="btn-login-topo">Sair</a>
+            {% else %}
+                <a href="/registo" class="btn-topo">Registe-se Gratuitamente</a>
+                <a href="/login" class="btn-login-topo">Iniciar sessão</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="overlay"></div>
+
+        <div class="hero-conteudo">
+            <div class="hero-texto">
+                <h1>Estudar Nunca Foi Tão Fácil!</h1>
+
+                <p>
+                Organiza, consulta e partilha os teus apontamentos académicos de forma simples, rápida e acessível em qualquer lugar.
+                </p>
+
+                <a href="/upload" class="btn-principal">Clica aqui para começar</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="funcionalidades">
+        <div class="card azul">
+            <h2>Upload de Apontamentos</h2>
+            <p>
+                Carrega os teus ficheiros de forma simples e mantém os teus materiais
+                organizados na nuvem.
+            </p>
+            <a href="/upload">CLIQUE AQUI →</a>
+        </div>
+
+        <div class="card azul">
+            <h2>Pesquisa por Disciplinas</h2>
+            <p>
+                Encontra apontamentos por cadeira, curso ou tema de forma rápida e prática.
+            </p>
+            <a href="/disciplinas">CLIQUE AQUI →</a>
+        </div>
+
+        <div class="card azul">
+            <h2>Partilha com Colegas</h2>
+            <p>
+                Disponibiliza os teus materiais e ajuda outros estudantes na aprendizagem.
+            </p>
+            <a href="/apontamentos">CLIQUE AQUI →</a>
+        </div>
+
+        <div class="card azul">
+            <h2>Acesso em Qualquer Lugar</h2>
+            <p>
+                Consulta os teus apontamentos online a qualquer hora e em qualquer dispositivo.
+            </p>
+            <a href="/login">CLIQUE AQUI →</a>
+        </div>
+    </section>
+<footer class="footer">
+    <p>© 2026 Noteify - Plataforma de Partilha de Apontamentos Académicos</p>
+</footer>
+</body>
+</html>
