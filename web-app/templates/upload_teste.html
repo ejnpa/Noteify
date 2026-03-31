@@ -1,14 +1,68 @@
 <!DOCTYPE html>
-<html>
-<head><title>Teste Upload</title></head>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload - Noteify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
 <body>
-    <h1>Testar Upload de Apontamentos</h1>
-    <form action="/upload" method="POST" enctype="multipart/form-data">
-        <input type="text" name="titulo" placeholder="Título do Apontamento" required><br><br>
-        <input type="text" name="disciplina" placeholder="Disciplina" required><br><br>
-        <input type="file" name="ficheiro_pdf" accept=".pdf" required><br><br>
-        <button type="submit">Enviar para o Azure</button>
-    </form>
-    <br>
-    <a href="/">Voltar</a>
+
+    <!-- HEADER -->
+    <header class="topo">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Noteify">
+        </div>
+
+        <nav class="menu">
+            <a href="/">Página Inicial</a>
+            <a href="/contactos">Contactos</a>
+
+            {% if session['utilizador_nome'] %}
+                <a href="/apontamentos">Apontamentos</a>
+                <a href="/upload" class="ativo">Upload</a>
+                <a href="/disciplinas">Disciplinas</a>
+                <a href="/meus_apontamentos">Meus Apontamentos</a>
+            {% endif %}
+        </nav>
+
+        <div class="topo-botoes">
+            {% if session['utilizador_nome'] %}
+                <span style="margin-right: 15px;">Bem-vindo, <strong>{{ session['utilizador_nome'] }}</strong>!</span>
+                <a href="/logout" class="btn-login-topo">Sair</a>
+            {% else %}
+                <a href="/registo" class="btn-topo">Registe-se Gratuitamente</a>
+                <a href="/login" class="btn-login-topo">Iniciar sessão</a>
+            {% endif %}
+        </div>
+    </header>
+
+
+
+    <!-- FORM -->
+    <section class="upload-container">
+
+        <div class="upload-box">
+            <h2>Adicionar Novo Apontamento</h2>
+
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                
+                <input type="text" name="titulo" placeholder="Título do Apontamento" required>
+
+                <input type="text" name="disciplina" placeholder="Disciplina" required>
+
+                <input type="file" name="ficheiro_pdf" accept=".pdf" required>
+
+                <button type="submit" class="btn-principal">Enviar</button>
+            </form>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+        <p>© 2026 Noteify - Plataforma de Partilha de Apontamentos Académicos</p>
+    </footer>
+
 </body>
+</html>
