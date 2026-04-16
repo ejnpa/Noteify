@@ -19,7 +19,7 @@
             
             {# Só mostra estes menus se o utilizador estiver logado #}
             {% if session['utilizador_nome'] %}
-                <a href="/apontamentos">Apontamentos</a>
+                <a href="{{ url_for('meus_apontamentos') }}">Os Meus Apontamentos</a>
                 <a href="/upload">Upload</a>
                 <a href="/disciplinas">Disciplinas</a>
             {% endif %}

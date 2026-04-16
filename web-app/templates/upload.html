@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload de Apontamento - Noteify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="container-mensagens">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for categoria, mensagem in messages %}
+                        <div class="alerta alerta-{{ categoria }}">
+                            {{ mensagem }}
+        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+</div>
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Noteify">
+        </div>
+
+        <nav class="menu">
+            <a href="/">Página Inicial</a>
+            <a href="/contactos">Contactos</a>
+            <a href="/apontamentos">Apontamentos</a>
+            <a href="/upload" class="ativo">Upload</a>
+            <a href="/disciplinas">Disciplinas</a>
+            <a href="/meusApontamentos">Meus Apontamentos</a>
+        </nav>
+
+        <div class="topo-botoes">
+            {% if session['utilizador_nome'] %}
+                <span style="margin-right: 15px;">Bem-vindo, <strong>{{ session['utilizador_nome'] }}</strong>!</span>
+                <a href="/logout" class="btn-login-topo">Sair</a>
+            {% else %}
+                <a href="/registo" class="btn-topo">Registe-se Gratuitamente</a>
+                <a href="/login" class="btn-login-topo">Iniciar sessão</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <section class="seccao-upload">
+        <div class="container-upload">
+            <div class="cabecalho-upload">
+                <h1>Partilhar Apontamento</h1>
+                <p>Faz upload do teu PDF para que fique disponível na nuvem.</p>
+            </div>
+
+            <form action="/upload" method="POST" enctype="multipart/form-data" class="formulario-upload">
+                
+                <div class="grupo-input">
+                    <label for="titulo">Título do Apontamento</label>
+                    <input type="text" id="titulo" name="titulo" placeholder="Ex: Resumo de Redes - Capítulo 1" required>
+                </div>
+
+                <div class="grupo-input">
+                    <label for="disciplina">Disciplina</label>
+                    <input type="text" id="disciplina" name="disciplina" placeholder="Ex: Computação em Nuvem" required>
+                </div>
+
+                <div class="grupo-input area-ficheiro">
+                    <label for="ficheiro_pdf">Ficheiro PDF</label>
+                    <input type="file" id="ficheiro_pdf" name="ficheiro_pdf" accept=".pdf" required>
+                    <small>Apenas ficheiros no formato .pdf são aceites.</small>
+                </div>
+
+                <button type="submit" class="btn-principal btn-upload">Submeter Apontamento 🚀</button>
+            </form>
+        </div>
+        
+    </section>
+
+    <footer class="footer">
+        <p>© 2026 Noteify - Plataforma de Partilha de Apontamentos Académicos</p>
+    </footer>
+
+</body>
+</html>

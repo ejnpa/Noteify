@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disciplinas - Noteify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Noteify">
+        </div>
+        <nav class="menu">
+            <a href="/">Página Inicial</a>
+            <a href="/contactos">Contactos</a>
+            <a href="/apontamentos">Apontamentos</a>
+            <a href="/upload">Upload</a>
+            <a href="/disciplinas" class="ativo">Disciplinas</a>
+            {% if session['utilizador_nome'] %}
+                <a href="/meus_apontamentos">Meus Apontamentos</a>
+            {% endif %}
+        </nav>
+        <div class="topo-botoes">
+            {% if session['utilizador_nome'] %}
+                <span style="margin-right: 15px;">Bem-vindo, <strong>{{ session['utilizador_nome'] }}</strong>!</span>
+                <a href="/logout" class="btn-login-topo">Sair</a>
+            {% else %}
+                <a href="/registo" class="btn-topo">Registe-se Gratuitamente</a>
+                <a href="/login" class="btn-login-topo">Iniciar sessão</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <section class="hero hero-apontamentos">
+        <div class="hero-conteudo">
+            <div class="hero-texto">
+                <h1>Disciplinas</h1>
+                <p>Seleciona a tua cadeira e descobre todos os materiais partilhados pela comunidade.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="lista-apontamentos">
+        
+        <div class="barra-topo-apontamentos barra-filtro">
+            <form action="/disciplinas" method="GET" class="formulario-pesquisa">
+                <select name="disciplina" class="dropdown-disciplina">
+                    <option value="Todas">📚 Mostrar Todas as Disciplinas</option>
+                    
+                    {% for d in disciplinas_unicas %}
+                        <option value="{{ d }}" {% if d == disciplina_atual %}selected{% endif %}>
+                            {{ d }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-principal btn-pesquisa">Filtrar</button>
+            </form>
+        </div>
+
+        <div class="grelha-cards">
+            {% for apontamento in apontamentos %}
+                <div class="card-estudo">
+                    <div class="capa">
+                        <img src="{{ apontamento.url_imagem }}" alt="Capa de {{ apontamento.titulo }}">
+                    </div>
+                    <div class="info">
+                        <h3>{{ apontamento.titulo }}</h3>
+                        <span class="tag">{{ apontamento.disciplina }}</span>
+                        <p class="autor">👤 {{ apontamento.autor }}</p>
+                        
+                        <div class="acoes">
+                            <a href="{{ apontamento.url_pdf }}" target="_blank" class="btn-ver">Ver PDF</a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="mensagem-vazia">
+                    <p>Ainda não há apontamentos para "<strong>{{ disciplina_atual }}</strong>".</p>
+                    <a href="/upload">Sê o primeiro a fazer upload!</a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>© 2026 Noteify - Plataforma de Partilha de Apontamentos Académicos</p>
+    </footer>
+
+</body>
+</html>
