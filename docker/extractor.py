@@ -24,56 +24,59 @@ base_dados = cliente_cosmos.get_database_client("NoteifyDB")
 
 tabela = base_dados.get_container_client("apontamentos")
 
-def processar_apontamento(nome_ficheiro_pdf,titulo_apontamento, autor, disciplina):
+def processar_apontamento(nome_ficheiro,titulo_apontamento, autor, disciplina):
     print(f"\nA processar o ficheiro: '{nome_ficheiro_pdf}'...")
     
-    caminho_local_pdf = f"temp_{nome_ficheiro_pdf}"
-    nome_imagem = nome_ficheiro_pdf.replace(".pdf", ".png")
-    caminho_local_imagem = f"temp_{nome_imagem}"
     try:
 
         print(f" A transferir o ficheiro do Azure Blob Storage...")
-        blob_client_pdf = contentor_pdfs.get_blob_client(nome_ficheiro_pdf)
-        dados_pdf = blob_client_pdf.download_blob().readall()
-    
-        print(f" A criar a miniatura...")
-        img_bytes = gerar_thumbnail(dados_pdf)
-        nome_ficheiro_pdf=nome_ficheiro_pdf.replace(" ", "_")
+        blob_client_ficheiro =  contentor_pdfs.get_blob_client(nome_ficheiro)
+        dados = blob_client_ficheiro.download_blob().readall()
 
-        print(" A transferir a miniatura para o Azure Blob Storage...")
-        blob_client_image = contentor_miniaturas.get_blob_client(nome_imagem)
-        blob_client_image.upload_blob(img_bytes, overwrite=True)
+        extensao = nome_ficheiro.rsplit(".", 1)[-1].lower()
 
-        conta = blob_service_client.account_name
-        url_pdf = f"https://{blob_service_client.account_name}.blob.core.windows.net/{contentor_pdfs.container_name}/{nome_ficheiro_pdf}"
-        url_imagem = f"https://{blob_service_client.account_name}.blob.core.windows.net/{contentor_miniaturas.container_name}/{nome_imagem}"
+        url_ficheiro = f"https://{blob_service_client.account_name}.blob.core.windows.net/{contentor_pdfs.container_name}/{nome_ficheiro}"
+        url_imagem = ""
+
+        if extensao == "pdf":
+            print(f" O ficheiro é um PDF. A criar a miniatura...")
+            img_bytes = gerar_thumbnail(dados)
+            nome_imagem = nome_ficheiro.replace(".pdf", ".png")
+
+            blob_client_image = contentor_miniaturas.get_blob_client(nome_imagem)
+            blob_client_image.upload_blob(img_bytes, overwrite=True)
+            url_imagem = f"https://{blob_service_client.account_name}.blob.core.windows.net/{contentor_miniaturas.container_name}/{nome_imagem}"
+
+        elif extensao in ["jpg", "jpeg", "png"]:
+            print(f" O ficheiro é uma imagem. A criar a miniatura...")
+            nome_imagem = nome_ficheiro
+            blob_client_image = contentor_miniaturas.get_blob_client(nome_imagem)
+            blob_client_image.upload_blob(dados, overwrite=True)
+            url_imagem = f"https://{blob_service_client.account_name}.blob.core.windows.net/{contentor_miniaturas.container_name}/{nome_imagem}"
+        else:
+            print(f" Formato de ficheiro '{extensao}' não suportado para miniatura. A usar uma imagem genérica.")
+            url_imagem = f"https://{blob_service_client.account_name}.blob.core.windows.net/{contentor_miniaturas.container_name}/default_thumbnail.png"
         
-        dados_apontamento = {
-            "id": str(uuid.uuid4()),
-            "nome_ficheiro": nome_ficheiro_pdf,
-            "titulo": titulo_apontamento,
-            "autor": autor,
-            "disciplina": disciplina,
-            "url_pdf": url_pdf,
-            "url_imagem": url_imagem
-        }
+            dados_apontamento = {
+                "id": str(uuid.uuid4()),
+                "nome_ficheiro": nome_ficheiro,
+                "titulo": titulo_apontamento,
+                "autor": autor,
+                "disciplina": disciplina,
+                "url_pdf": url_ficheiro,
+                "url_imagem": url_imagem
+            }
 
-        tabela.create_item(body=dados_apontamento)
-        print(f"✅ Processamento concluído para: '{nome_ficheiro_pdf}'")
-        return True
+            tabela.create_item(body=dados_apontamento)
+            print(f"✅ Processamento concluído para: '{nome_ficheiro}'")
+            return True
 
     except Exception as erro:
         print(f" Erro na operação: {erro}")
-    
-    finally:
-        if os.path.exists(caminho_local_pdf):
-            os.remove(caminho_local_pdf)
-        if os.path.exists(caminho_local_imagem):
-            os.remove(caminho_local_imagem)
+        return False
 
-
-def gerar_thumbnail(conteudo_pdf):
-    documento = fitz.open(stream=conteudo_pdf, filetype="pdf")
+def gerar_thumbnail(conteudo):
+    documento = fitz.open(stream=conteudo, filetype="pdf")
     pagina = documento[0]
     imagem = pagina.get_pixmap(alpha=False)
     img_to_bytes = imagem.tobytes("png")

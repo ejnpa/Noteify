@@ -19,6 +19,10 @@ tabela_utilizadores = base_dados.get_container_client("utilizadores")
 
 app = Flask(__name__)
 app.secret_key = "super_chave_segura"
+ALLOWED_EXTENSIONS = {'pdf', 'png','jpg','docx', 'txt','xlsx'}
+
+def ficheiros_permitidos(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @app.route('/')
 def pagina_inicial():
@@ -115,14 +119,15 @@ def apontamentos():
 @app.route('/upload',methods=['GET', 'POST'])
 def upload():
     if "utilizador_nome" not in session:
-        return redirect(url_for('login'))
+         return redirect(url_for('login'))
     if request.method == 'POST':
         try:
-            ficheiro = request.files['ficheiro_pdf']
+        
+            ficheiro = request.files.get('ficheiro_upload')
             titulo = request.form['titulo']
             disciplina = request.form['disciplina']
-
-            if ficheiro:
+           
+            if ficheiro and ficheiro.filename != '' and ficheiros_permitidos(ficheiro.filename):
                 blob_client = contentor_pdfs.get_blob_client(ficheiro.filename)
                 blob_client.upload_blob(ficheiro, overwrite=True)   
 
@@ -133,7 +138,10 @@ def upload():
                      disciplina = disciplina
                 )
                 flash("Ficheiro processado e apontamento criado com sucesso!", "success")
-                return render_template('meusApontamentos.html')
+                return redirect(url_for('meus_apontamentos'))
+            else:
+                flash("Ficheiro inválido ou formato não permitido.", "erro")
+                return render_template('upload.html')
         except Exception as e:
             flash(f"Ocorreu um erro: {str(e)}", "erro")
             return render_template('upload.html')

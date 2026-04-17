@@ -56,7 +56,11 @@
             {% for apontamento in apontamentos %}
                 <div class="card-estudo">
                     <div class="capa">
-                        <img src="{{ apontamento.url_imagem }}" alt="Capa de {{ apontamento.titulo }}">
+                        {% if apontamento.url_imagem %}
+                            <img src="{{ apontamento.url_imagem }}" alt="Miniatura">
+                        {% else %}
+                            <img src="https://teu-site.com/static/icone-documento.png" alt="Documento">
+                        {% endif %}
                     </div>
                     <div class="info">
                         <h3>{{ apontamento.titulo }}</h3>
