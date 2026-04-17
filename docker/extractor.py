@@ -25,7 +25,7 @@ base_dados = cliente_cosmos.get_database_client("NoteifyDB")
 tabela = base_dados.get_container_client("apontamentos")
 
 def processar_apontamento(nome_ficheiro,titulo_apontamento, autor, disciplina):
-    print(f"\nA processar o ficheiro: '{nome_ficheiro_pdf}'...")
+    print(f"\nA processar o ficheiro: '{nome_ficheiro}'...")
     
     try:
 
@@ -57,19 +57,19 @@ def processar_apontamento(nome_ficheiro,titulo_apontamento, autor, disciplina):
             print(f" Formato de ficheiro '{extensao}' não suportado para miniatura. A usar uma imagem genérica.")
             url_imagem = f"https://{blob_service_client.account_name}.blob.core.windows.net/{contentor_miniaturas.container_name}/default_thumbnail.png"
         
-            dados_apontamento = {
-                "id": str(uuid.uuid4()),
-                "nome_ficheiro": nome_ficheiro,
-                "titulo": titulo_apontamento,
-                "autor": autor,
-                "disciplina": disciplina,
-                "url_pdf": url_ficheiro,
-                "url_imagem": url_imagem
-            }
+        dados_apontamento = {
+            "id": str(uuid.uuid4()),
+            "nome_ficheiro": nome_ficheiro,
+            "titulo": titulo_apontamento,
+            "autor": autor,
+            "disciplina": disciplina,
+            "url_pdf": url_ficheiro,
+            "url_imagem": url_imagem
+        }
 
-            tabela.create_item(body=dados_apontamento)
-            print(f"✅ Processamento concluído para: '{nome_ficheiro}'")
-            return True
+        tabela.create_item(body=dados_apontamento)
+        print(f"✅ Processamento concluído para: '{nome_ficheiro}'")
+        return True
 
     except Exception as erro:
         print(f" Erro na operação: {erro}")
@@ -81,4 +81,4 @@ def gerar_thumbnail(conteudo):
     imagem = pagina.get_pixmap(alpha=False)
     img_to_bytes = imagem.tobytes("png")
     documento.close() 
-    return img_to_bytes     
+    return img_to_bytes      
