@@ -132,7 +132,7 @@ def upload():
                 blob_client.upload_blob(ficheiro, overwrite=True)   
 
                 processar_apontamento(
-                    nome_ficheiro_pdf = ficheiro.filename,
+                    nome_ficheiro = ficheiro.filename,
                     titulo_apontamento = titulo,
                     autor = session['utilizador_nome'],
                      disciplina = disciplina
