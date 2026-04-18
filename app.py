@@ -97,14 +97,18 @@ def disciplinas():
 
         disciplinas_unicas = sorted(list(set(
             item.get('disciplina') for item in todos_apontamentos
+            if item.get('disciplina') is not None and item.get('disciplina') != ""
         )))
 
         filtro = request.args.get('disciplina')
         if filtro == "Todas" or not filtro:
             apontamentos_filtrados = todos_apontamentos
         else:
-            apontamentos_filtrados = [item for item in todos_apontamentos if item.get('disciplina') ==
-                                       filtro]
+            apontamentos_filtrados = [
+                item for item in todos_apontamentos 
+                if item.get('disciplina') == filtro
+                ]
+                
         return render_template('disciplinas.html', disciplinas_unicas=disciplinas_unicas,
                                  apontamentos=apontamentos_filtrados, disciplina_atual=filtro)
     except Exception as e:
