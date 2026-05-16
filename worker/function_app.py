@@ -14,7 +14,7 @@ def processar_ficheiro_background(meublob: func.InputStream):
     
     tratar_ficheiro(nome_ficheiro, dados_ficheiro)  # Chama a função que processa o ficheiro
     
-    
+      
 @app.route(route="saudacao", auth_level=func.AuthLevel.ANONYMOUS)
 def saudacaoHttp(req: func.HttpRequest) -> func.HttpResponse:
     nome = req.params.get('nome')
