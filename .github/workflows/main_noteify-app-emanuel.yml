@@ -8,8 +8,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'site_web/**'
   workflow_dispatch:
 
 jobs:
@@ -65,9 +63,9 @@ jobs:
       - name: Login to Azure
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_B8C33B21742B46DCAD7FC5D5778A137A }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_E68ACAFD112B4913B1EEB458632E62BC }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_92CC823764634B559BFAA3593E831AF5 }}
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_B13D39E7BC704652A8EE7E7BE244283D }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_1FA78EF4C4D3464EBC85DFBFBF187743 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_02A9DCADD3AD4E248771C357CA1B27EC }}
 
       - name: 'Deploy to Azure Web App'
         uses: azure/webapps-deploy@v3
