@@ -8,10 +8,12 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'worker/**'  # 1. Só arranca se alterares o worker
   workflow_dispatch:
 
 env:
-  AZURE_FUNCTIONAPP_PACKAGE_PATH: '.' # set this to the path to your web app project, defaults to the repository root
+  AZURE_FUNCTIONAPP_PACKAGE_PATH: '.' # Deixa ficar o ponto (o zip já vai ter só o worker)
   PYTHON_VERSION: '3.11' # set this to the python version to use (supports 3.6, 3.7, 3.8)
 
 jobs:
@@ -31,24 +33,21 @@ jobs:
 
       - name: Create and start virtual environment
         run: |
+          cd worker  # 2. Entra na pasta do worker primeiro
           python -m venv venv
           source venv/bin/activate
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      # Optional: Add step to run tests here
+          pip install -r requirements.txt
 
       - name: Zip artifact for deployment
-        run: zip release.zip ./* -r
+        run: |
+          cd worker  # 3. Entra na pasta para zipar APENAS o worker
+          zip -r ../release.zip . -x "venv/*" -x ".venv/*" -x "__pycache__/*"
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: python-app
-          path: |
-            release.zip
-            !venv/
+          path: release.zip
 
   deploy:
     runs-on: ubuntu-latest
@@ -82,4 +81,3 @@ jobs:
           app-name: 'ntworker-emanuel'
           slot-name: 'Production'
           package: ${{ env.AZURE_FUNCTIONAPP_PACKAGE_PATH }}
-          
