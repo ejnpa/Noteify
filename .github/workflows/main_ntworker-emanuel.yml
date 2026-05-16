@@ -8,8 +8,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'worker_pdf/**'  
   workflow_dispatch:
 
 env:
@@ -73,9 +71,9 @@ jobs:
       - name: Login to Azure
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_189CECA37E2842CB9621B66A18584759 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_E29CD748642C4CACAA1F10579984F544 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_82623D090FCA46DEB931FA2AF15B08AC }}
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_085056A69962438886BEE85EDADCFC3F }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_275FF2D9B7524636B3092CE5BF77B291 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_DB5A49FC5387430583887E8D5771C4D8 }}
 
       - name: 'Deploy to Azure Functions'
         uses: Azure/functions-action@v1
