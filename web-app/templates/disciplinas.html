@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disciplinas - Noteify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Noteify">
+        </div>
+        <nav class="menu">
+            <a href="/">Página Inicial</a>
+            <a href="/contactos">Contactos</a>
+            <a href="/apontamentos">Apontamentos</a>
+            <a href="/upload">Upload</a>
+            <a href="/disciplinas" class="ativo">Explorar</a>
+            {% if session['utilizador_nome'] %}
+                <a href="/meusApontamentos">Meus Apontamentos</a>
+            {% endif %}
+        </nav>
+        <div class="topo-botoes">
+            {% if session['utilizador_nome'] %}
+                <span style="margin-right: 15px;">Bem-vindo, <strong>{{ session['utilizador_nome'] }}</strong>!</span>
+                <a href="/logout" class="btn-login-topo">Sair</a>
+            {% else %}
+                <a href="/registo" class="btn-topo">Registe-se</a>
+                <a href="/login" class="btn-login-topo">Entrar</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="container-mensagens">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for categoria, mensagem in messages %}
+                    <div class="alerta alerta-{{ categoria }}">{{ mensagem }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <section class="barra-filtros">
+        <h2 style="margin-bottom: 15px; color: #444;">Pesquisar Apontamentos</h2>
+        <form method="GET" action="/disciplinas" class="linha-filtros">
+            
+            <div class="grupo-input">
+                <label>Escola</label>
+                <select id="escola" name="escola" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+                    <option value="" selected>Todas as Escolas...</option>
+                    {% for escola in dados_escola.keys() %}
+                        <option value="{{ escola }}" {% if request.args.get('escola') == escola %}selected{% endif %}>{{ escola }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grupo-input">
+                <label>Curso</label>
+                <select id="curso" name="curso" disabled style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; background: #f9f9f9;">
+                    <option value="" selected>Todos os Cursos...</option>
+                </select>
+            </div>
+
+            <div class="grupo-input">
+                <label>Ano</label>
+                <select id="ano" name="ano" disabled style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; background: #f9f9f9;">
+                    <option value="" selected>Todos os Anos...</option>
+                </select>
+            </div>
+
+            <div class="grupo-input">
+                <label>Disciplina</label>
+                <select id="disciplina" name="disciplina" disabled style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; background: #f9f9f9;">
+                    <option value="" selected>Todas as Disciplinas...</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn-principal" style="padding: 10px 20px; font-size: 14px;">🔍 Filtrar</button>
+                <a href="/disciplinas" style="padding: 10px 15px; background: #e0e0e0; color: #333; text-decoration: none; border-radius: 6px; font-weight: bold;">Limpar</a>
+            </div>
+        </form>
+    </section>
+
+    <section>
+        <div style="max-width: 1100px; margin: 0 auto 20px;">
+            <p style="color: #666; font-size: 16px;">Encontrámos <strong>{{ total_resultados }}</strong> apontamento(s).</p>
+        </div>
+
+        <div class="grelha-resultados">
+            {% for apontamento in apontamentos %}
+                <div class="cartao-apontamento">
+                    <span class="cartao-tag">{{ apontamento.disciplina }}</span>
+                    <h3>{{ apontamento.titulo }}</h3>
+                    <p>🎓 <strong>Curso:</strong> {{ apontamento.curso }} ({{ apontamento.ano }})</p>
+                    <p>🏫 <strong>Escola:</strong> {{ apontamento.escola }}</p>
+                    <p>✍️ <strong>Autor:</strong> {{ apontamento.autor }}</p>
+                    <div class="acoes-cartao" style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px; display: flex; gap: 10px;">
+                        <a href ="{{apontamento.url_ficheiro or apontamento.url_pdf}}" target="_blank" class="btn-secundario" style="padding: 8px 15px; font-size: 14px;">📄 Ver Apontamento</a>
+                        <a href = "{{ apontamento.url_ficheiro or apontamento.url_pdf }}" download class="btn-principal" style="padding: 8px 15px; font-size: 14px;">⬇️ Baixar</a>
+                    </div>
+                </div>
+            {% else %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: white; border-radius: 10px;">
+                    <h3 style="color: #999;">Nenhum apontamento encontrado com estes filtros. 😔</h3>
+                    <p style="color: #666;">Tenta remover alguns filtros ou pesquisa noutra disciplina.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>© 2026 Noteify - Plataforma de Partilha de Apontamentos Académicos</p>
+    </footer>
+<script type="application/json" id="dados-escola-json">
+        {{ dados_escola | tojson | safe }}
+    </script>
+
+    <script>
+        // Apanha o texto lá de dentro e converte para um objeto JavaScript real
+        const textoJson = document.getElementById('dados-escola-json').textContent;
+        window.dados_escola_global = JSON.parse(textoJson);
+
+        window.filtros_atuais = {
+            curso: "{{ request.args.get('curso', '') }}",
+            ano: "{{ request.args.get('ano', '') }}",
+            disciplina: "{{ request.args.get('disciplina', '') }}"   
+        };
+
+    </script>
+
+    <script src="{{ url_for('static', filename='js/cascade.js') }}?v=1"></script>
+</body>
+</html>

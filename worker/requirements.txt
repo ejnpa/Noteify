@@ -1,0 +1,10 @@
+# Uncomment to enable Azure Monitor OpenTelemetry
+# Ref: aka.ms/functions-azure-monitor-python
+# azure-monitor-opentelemetry
+
+
+cryptography==43.0.3
+azure-functions
+PyMuPDF
+azure-storage-blob
+azure-cosmos

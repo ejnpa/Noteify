@@ -1,0 +1,79 @@
+
+
+{% extends 'base.html' %}
+
+{% block title %}Upload de Apontamento - Noteify{% endblock %}
+
+{% block content %}
+
+    <section class="seccao-upload">
+        <div class="container-upload">
+            <div class="cabecalho-upload">
+                <h1>Partilhar Apontamento</h1>
+                <p>Faz upload do teu ficheiro para que fique disponível na nuvem.</p>
+            </div>
+
+            <form action="/upload" method="POST" enctype="multipart/form-data" class="formulario-upload">
+                
+                <div class="grupo-input">
+                    <label for="titulo">Título do Apontamento</label>
+                    <input type="text" id="titulo" name="titulo" placeholder="Ex: Resumo de Redes - Capítulo 1" required>
+                </div>
+
+                <div class="grupo-input">
+                    <label for="escola">Escola Superior</label>
+                    <select id="escola" name="escola" required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc;">
+                        <option value="" disabled selected>Seleciona a Escola...</option>
+                        {% for escola in dados_escola.keys() %}
+                            <option value="{{ escola }}">{{ escola }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="grupo-input">
+                    <label for="curso">Curso</label>
+                    <select id="curso" name="curso" required disabled style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; background: #f9f9f9;">
+                        <option value="" disabled selected>Primeiro seleciona uma escola...</option>
+                    </select>
+                </div>
+
+                <div class="grupo-input">
+                    <label for="ano">Ano Letivo</label>
+                    <select id="ano" name="ano" required disabled style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; background: #f9f9f9;">
+                        <option value="" disabled selected>Primeiro seleciona um curso...</option>
+                    </select>
+                </div>
+
+                <div class="grupo-input">
+                    <label for="disciplina">Disciplina</label>
+                    <select id="disciplina" name="disciplina" required disabled style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; background: #f9f9f9;">
+                        <option value="" disabled selected>Primeiro seleciona o ano letivo...</option>
+                    </select>
+                </div>
+
+                <div class="grupo-input area-ficheiro">
+                    <label for="ficheiro_pdf">Ficheiro</label>
+                    <input type="file" id="ficheiro_pdf" name="ficheiro_upload" accept=".pdf, .png, .jpg, .docx, .txt, .xlsx, .pptx" required>
+                </div>
+
+                <button type="submit" class="btn-principal btn-upload">Submeter Apontamento </button>
+            </form>
+        </div>
+    </section>
+{% endblock %}
+   
+{% block scripts %}
+   <script type="application/json" id="dados-escola-json">
+        {{ dados_escola | tojson | safe }}
+    </script>
+
+    <script>
+        // Apanha o texto lá de dentro e converte para um objeto JavaScript real
+        const textoJson = document.getElementById('dados-escola-json').textContent;
+        window.dados_escola_global = JSON.parse(textoJson);
+    </script>
+
+    <script src="{{ url_for('static', filename='js/cascade.js') }}?v=1"></script>
+{% endblock %}
+</body>
+</html>

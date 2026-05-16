@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../../../../Noteify-worker"
+		},
+		{
+			"path": "../.."
+		}
+	],
+	"settings": {
+		"debug.internalConsoleOptions": "neverOpen"
+	}
+}

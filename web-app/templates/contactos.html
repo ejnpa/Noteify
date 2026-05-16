@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Contactos - Noteify{% endblock %}
+
+{% block content %}
+    <section class="upload-container">
+        <div class="upload-box" style="max-width: 550px;">
+            <h2>Falar com a Equipa</h2>
+            <p>Tens alguma dúvida, sugestão ou encontraste um problema? Envia-nos uma mensagem!</p>
+
+            <form method="POST" action="{{ url_for('contactos') }}">
+                
+                <label class="rotulo-form">Nome Completo</label>
+                <input type="text" name="nome" required 
+                       value="{{ session.get('utilizador_nome', '') }}">
+
+                <label class="rotulo-form">Email de Contacto</label>
+                <input type="email" name="email" required 
+                       value="{{ session.get('email', '') }}">
+
+                <label class="rotulo-form">Assunto</label>
+                <select name="assunto" required>
+                    <option value="" disabled selected>Escolhe um assunto...</option>
+                    <option value="Duvida">Dúvida sobre a plataforma</option>
+                    <option value="Problema Técnico">Reportar um erro/problema técnico</option>
+                    <option value="Sugestão">Ideia ou Sugestão</option>
+                    <option value="Outro">Outro assunto</option>
+                </select>
+
+                <label class="rotulo-form">A tua mensagem</label>
+                <textarea name="mensagem" rows="5" required></textarea>
+
+                <button type="submit" class="btn-envio-contacto">
+                    Enviar Mensagem
+                </button>
+            </form>
+        </div>
+    </section>
+{% endblock %}

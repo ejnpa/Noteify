@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Página Inicial - Noteify{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <div class="overlay"></div>
+        <div class="hero-conteudo">
+            <div id="mensagem-boas-vindas-cloud" style="color: #d98a1c; font-weight: bold; margin-bottom: 10px; font-size: 1.2rem;"></div>
+            
+            <div class="hero-texto">
+                <h1>Estudar Nunca Foi Tão Fácil!</h1>
+                <p>
+                    Organiza, consulta e partilha os teus apontamentos académicos de forma simples, rápida e acessível em qualquer lugar.
+                </p>
+                <a href="/upload" class="btn-principal">Clica aqui para começar</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="funcionalidades">
+        <div class="card azul">
+            <h2>Upload de Apontamentos</h2>
+            <p>Carrega os teus ficheiros de forma simples e mantém os teus materiais organizados na nuvem.</p>
+            <a href="/upload">CLIQUE AQUI →</a>
+        </div>
+
+        <div class="card azul">
+            <h2>Pesquisa por Disciplinas</h2>
+            <p>Encontra apontamentos por cadeira, curso ou tema de forma rápida e prática.</p>
+            <a href="/disciplinas">CLIQUE AQUI →</a>
+        </div>
+
+        <div class="card azul">
+            <h2>Partilha com Colegas</h2>
+            <p>Disponibiliza os teus materiais e ajuda outros estudantes na aprendizagem.</p>
+            <a href="/apontamentos">CLIQUE AQUI →</a>
+        </div>
+
+        <div class="card azul">
+            <h2>Acesso em Qualquer Lugar</h2>
+            <p>Consulta os teus apontamentos online a qualquer hora e em qualquer dispositivo.</p>
+            <a href="/login">CLIQUE AQUI →</a>
+        </div>
+    </section>
+
+    <script>
+    const nomeUser = "{{ session['utilizador_nome'] if session.get('utilizador_nome') else '' }}";
+    console.log("Utilizador detetado na sessão:", nomeUser);
+
+    if(nomeUser && nomeUser !== "") {
+        const urlFunction = `https://noteify-worker-2026.azurewebsites.net/api/saudacao?nome=${encodeURIComponent(nomeUser)}`;
+        console.log("A chamar URL:", urlFunction);
+        
+        fetch(urlFunction)
+            .then(response => {
+                console.log("Resposta recebida da Cloud. Status:", response.status);
+                if (!response.ok) throw new Error('Erro na Azure Function');
+                return response.text();
+            })
+            .then(mensagemDaCloud => {
+                console.log("Mensagem recebida:", mensagemDaCloud);
+                confetti({
+                    particleCount: 150,
+                    spread: 100,
+                    origin: { y: 0.6 } // Dispara um pouco abaixo do meio do ecrã
+                });
+
+                // 2. Mostrar o pop-up com a mensagem
+                Swal.fire({
+                    title: '🎉 Parabéns! 🎉',
+                    text: mensagemDaCloud,
+                    icon: 'success', // Mostra o ícone verde de sucesso
+                    confirmButtonText: 'Obrigado!',
+                    confirmButtonColor: '#2b5876',
+                    timer: 4000,
+                    timerProgressBar: true
+                });
+            })
+            .catch(error => {
+                console.error('Erro real no fetch:', error);
+            });
+    } else {
+        console.warn("Aviso: Nenhum utilizador logado. O fetch não foi executado.");
+    }
+</script>
+{% endblock %}

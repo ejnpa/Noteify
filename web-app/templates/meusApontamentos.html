@@ -1,0 +1,45 @@
+
+
+{% extends 'base.html' %}
+
+{% block title %}Upload de Apontamento - Noteify{% endblock %}
+
+{% block content %}
+
+    <section class="lista-apontamentos">
+        <div class="barra-topo-apontamentos">
+            <h2>Apontamentos Disponíveis</h2>
+            <a href="/upload" class="btn-principal">Adicionar Novo</a>
+        </div>
+
+        <div class="grelha-cards">
+            {% for apontamento in apontamentos %}
+                <div class="card-estudo">
+                    <div class="capa">
+                        {% if apontamento.url_imagem %}
+                            <img src="{{ apontamento.url_imagem }}" alt="Miniatura">
+                        {% else %}
+                            <img src="https://teu-site.com/static/icone-documento.png" alt="Documento">
+                        {% endif %}
+                    </div>
+                    <div class="info">
+                        <h3>{{ apontamento.titulo }}</h3>
+                        <span class="tag">{{ apontamento.disciplina }}</span>
+                        <p class="autor">👤 {{ apontamento.autor }}</p>
+                        
+                        <div class="acoes">
+                            <a href="{{ apontamento.url_ficheiro or apontamento.url_pdf }}" target="_blank" class="btn-ver">Ver Ficheiro</a>
+                            </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="mensagem-vazia">
+                    <p>Ainda não carregaste nenhum apontamento.</p>
+                    <a href="/upload">Começar agora →</a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}
+   
+

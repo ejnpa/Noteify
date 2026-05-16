@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Noteify{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <header class="topo">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Noteify">
+        </div>
+        
+        <nav class="menu">
+            <a href="/">Página Inicial</a>
+            <a href="/contactos">Contactos</a>
+            <a href="/disciplinas">Explorar</a>
+            {% if session['utilizador_nome'] %}
+                <a href="/upload">Upload</a>
+                <a href="/meusApontamentos">Meus Apontamentos</a>
+            {% endif %}
+        </nav>
+
+        <div class="topo-botoes">
+            {% if session['utilizador_nome'] %}
+                <span style="margin-right: 15px;">Bem-vindo, <strong>{{ session['utilizador_nome'] }}</strong>!</span>
+                <a href="/logout" class="btn-login-topo">Sair</a>
+            {% else %}
+                <a href="/registo" class="btn-topo">Registar</a>
+                <a href="/login" class="btn-login-topo">Entrar</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% block content %}
+    {% endblock %}
+
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>

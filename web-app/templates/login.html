@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Noteify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+
+    <div class="login-box">
+        <h1>Login</h1>
+
+        <form method="POST" action="/login">
+            <input type="email" name = "email" placeholder="Email" required><br><br>
+            <input type="password" name="password" placeholder="Palavra-passe" required><br><br>
+
+            <button type="submit" class="btn-login">Entrar</button>
+        </form>
+
+        <p>Ainda não tem uma conta?  <a href="{{ url_for('registo') }}">Faça registo aqui</a></p>
+
+        <a href="{{ url_for('pagina_inicial') }}" class="btn-voltar">Voltar para a Página Inicial</a>
+    </div>
+
+</body>
+</html>
