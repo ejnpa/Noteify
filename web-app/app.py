@@ -1,6 +1,7 @@
 import os 
 import json
 import unicodedata
+import uuid
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -177,19 +178,23 @@ def upload():
             disciplina = request.form.get('disciplina')        
            
             if ficheiro and ficheiro.filename != '' :
-                
+                id_unico = str(uuid.uuid4())
                 sticker = {
+                    "id": id_unico,
                     "titulo": limpar_metadados(titulo),
                     "escola": limpar_metadados(escola),
                     "curso": limpar_metadados(curso),
                     "ano": limpar_metadados(ano),
                     "disciplina": limpar_metadados(disciplina),
-                    "autor": limpar_metadados(session['utilizador_nome'])
+                    "autor": limpar_metadados(session['utilizador_nome']),
+                    "nome_ficheiro": ficheiro.filename
                 }
                 
-                
+                # Guardar metadados no Storage
                 blob_client = contentor_ficheiros.get_blob_client(ficheiro.filename)
                 blob_client.upload_blob(ficheiro, overwrite=True, metadata=sticker)   
+                
+                tabela_apontamentos.create_item(sticker)
 
                 flash("Ficheiro enviado!", "success")
                 return redirect(url_for('meus_apontamentos'))
