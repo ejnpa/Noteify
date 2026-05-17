@@ -22,7 +22,7 @@ tabela_utilizadores = base_dados.get_container_client("utilizadores")
 # Configurações de conexão com Azure Blob Storage
 conexao_blob = os.getenv("AZURE_STORAGE_CONNECTION_STRING")
 blob_servive_client = BlobServiceClient.from_connection_string(conexao_blob)
-contentor_ficheiros = blob_servive_client.get_container_client("pdfs-originais")
+contentor_ficheiros = blob_servive_client.get_container_client("ficheiros-originais")
 
 
 
@@ -49,8 +49,6 @@ def limpar_metadados(texto):
         return "Sem Informação"
     texto = unicodedata.normalize('NFKD', str(texto))
     return texto.encode('ascii', 'ignore').decode('ascii')
-
-
 
 
 # Rotas de Login, Registo, Disciplinas e Index 

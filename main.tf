@@ -131,6 +131,10 @@ resource "azurerm_linux_web_app" "webapp" {
     "COSMOS_DB_CONNECTION_STRING"     = azurerm_cosmosdb_account.cosmos.connection_strings[0]
 
     "FLASK_ENV"                       = "production"
+
+    "WEBSITES_PORT"                  = "8000"
+    
+    "SCM_DO_BUILD_DURING_DEPLOYMENT" = "true"
   }
 
 }
