@@ -6,12 +6,14 @@ on:
       - main
   workflow_dispatch:
 
+# Permissões globais (Garante que o GitHub cria o passe de acesso)
+permissions:
+  id-token: write 
+  contents: read 
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write 
-      contents: read
 
     steps:
       - name: Checkout code
@@ -34,7 +36,7 @@ jobs:
           docker build -t noteifyregemanuel2026.azurecr.io/noteifyapp:latest .
           docker push noteifyregemanuel2026.azurecr.io/noteifyapp:latest
 
-      - name: Deploy na Azure Web App (Modo Docker)
+      - name: Deploy na Azure Web App
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'noteify-app-emanuel'
