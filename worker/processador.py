@@ -1,6 +1,7 @@
-import fitz
 import os
 import uuid
+import io
+import pypdfium2 as pdfium
 from azure.storage.blob import BlobServiceClient
 from azure.cosmos import CosmosClient
 
@@ -14,8 +15,10 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
     
     #ligacao ao Cosmos DB
     cosmos_service_client = CosmosClient.from_connection_string(os.getenv("COSMOS_DB_CONNECTION_STRING"))
-    tabela = cosmos_service_client.get_database_client("NoteifyDB").get_container_client("apontamentos")
+    nome_bd = os.getenv("COSMOS_DB_DATABASE_NAME")
+    nome_contentor = os.getenv("COSMOS_DB_CONTAINER_NAME")
     
+    tabela = cosmos_service_client.get_database_client(nome_bd).get_container_client(nome_contentor)
     
     blob_client_orig = contentor_ficheiros.get_blob_client(nome_ficheiro)
     propriedades = blob_client_orig.get_blob_properties()
@@ -29,10 +32,15 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
     url_imagem = ""
 
     if extensao == 'pdf':
-        documento = fitz.open(stream= dados_ficheiro, filetype="pdf")
-        imagem = documento[0].get_pixmap(alpha=False)
-        img_bytes = imagem.tobytes('png')
-        documento.close()
+        pdf = pdfium.PdfDocument(dados_ficheiro)
+        pagina = pdf[0]
+        
+        imagem_pil = pagina.render(scale=2).to_pil()
+        
+        buffer= io.BytesIO()
+        imagem_pil= imagem_pil.save(buffer, format="PNG")
+        img_bytes = buffer.getvalue()
+        pdf.close()
         
         nome_imagem = nome_ficheiro.replace('.pdf', '.png') 
         contentor_miniaturas.get_blob_client(nome_imagem).upload_blob(img_bytes, overwrite=True)
