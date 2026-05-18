@@ -5,23 +5,25 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 3.0"
     }
-    azuread = {
-       source = "hashicorp/azuread"
-       version = "~> 2.0" 
-    }
   }
 }
 
 provider "azurerm" {
-  features {}
+  features {
+    resource_group {
+      prevent_deletion_if_contains_resources = false
+    }
+  }
 }
 
-
+# Vai buscar dinamicamente os dados da conta ativa no Azure CLI
+data "azurerm_client_config" "current" {}
 
 locals {
-  nome_utilizador = "emanuel" # A tua colega muda isto para "rita", por exemplo
-  sufixo          = local.nome_utilizador
+  sufixo = substr(data.azurerm_client_config.current.object_id, 0, 8)
 }
+
+
 
 # 1. Criar o Resource Group
 resource "azurerm_resource_group" "rg" {
@@ -29,15 +31,14 @@ resource "azurerm_resource_group" "rg" {
   location = "France Central"
 }
 
+# 2. Armazenamento
 resource "azurerm_storage_account" "storage" {
-  name                     = "noteifystor${local.sufixo}2026"
+  name                     = "noteifystor${local.sufixo}"
   resource_group_name      = azurerm_resource_group.rg.name
   location                 = azurerm_resource_group.rg.location
   account_tier             = "Standard"
   account_replication_type = "LRS"
 }
-
-
 resource "azurerm_storage_container" "files" {
   name                  = "ficheiros-originais"
   storage_account_name  = azurerm_storage_account.storage.name
@@ -62,12 +63,12 @@ resource "azurerm_cosmosdb_account" "cosmos" {
     consistency_level = "Session"
   }
 
-geo_location {
+  geo_location {
     location          = azurerm_resource_group.rg.location
     failover_priority = 0
   }
 
-capabilities {
+  capabilities {
     name = "EnableServerless"
   }
 }
@@ -83,7 +84,7 @@ resource "azurerm_cosmosdb_sql_container" "coll_apontamentos" {
   resource_group_name = azurerm_resource_group.rg.name
   account_name        = azurerm_cosmosdb_account.cosmos.name
   database_name       = azurerm_cosmosdb_sql_database.db.name
-  partition_key_paths  = ["/id"]
+  partition_key_paths = ["/id"]
 }
 
 resource "azurerm_cosmosdb_sql_container" "coll_users" {
@@ -91,10 +92,10 @@ resource "azurerm_cosmosdb_sql_container" "coll_users" {
   resource_group_name = azurerm_resource_group.rg.name
   account_name        = azurerm_cosmosdb_account.cosmos.name
   database_name       = azurerm_cosmosdb_sql_database.db.name
-  partition_key_paths  = ["/email"]
+  partition_key_paths = ["/email"]
 }
 
-# 4. Azure Container Registry (Para o requisito do Docker)
+# 4. Azure Container Registry 
 resource "azurerm_container_registry" "acr" {
   name                = "noteifyreg${local.sufixo}2026"
   resource_group_name = azurerm_resource_group.rg.name
@@ -103,7 +104,17 @@ resource "azurerm_container_registry" "acr" {
   admin_enabled       = true
 }
 
-# 5. App Service Plan e Web App (Onde o Docker vai correr)
+resource "null_resource" "build_docker_webapp"{
+  depends_on = [azurerm_container_registry.acr]
+  provisioner "local-exec"{
+    command = "az acr build --registry ${azurerm_container_registry.acr.name} --image noteifyapp:latest --no-logs ./web-app"
+    environment = {
+      PYTHONIOENCODING = "utf-8"
+    }
+  }
+}
+
+# 5. App Service Plan e Web App
 resource "azurerm_service_plan" "plan" {
   name                = "noteify-plan-${local.sufixo}"
   resource_group_name = azurerm_resource_group.rg.name
@@ -113,68 +124,59 @@ resource "azurerm_service_plan" "plan" {
 }
 
 resource "azurerm_linux_web_app" "webapp" {
-  name                = "noteify-app-${local.sufixo}"
+  name                = "noteify-app-${local.sufixo}-v2"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_service_plan.plan.location
   service_plan_id     = azurerm_service_plan.plan.id
+  depends_on =[null_resource.build_docker_webapp]
 
   site_config {
     always_on = false 
     application_stack {
-
-      #informação do docker
-      docker_image_name = "noteifyapp:latest"
-      docker_registry_url = "https://${azurerm_container_registry.acr.login_server}"
-      docker_registry_username = azurerm_container_registry.acr.admin_username
-      docker_registry_password = azurerm_container_registry.acr.admin_password
-  }
+      python_version = "3.11"
+    }
   }
   
-  app_settings={
-    "AZURE_STORAGE_CONNECTION_STRING" = azurerm_storage_account.storage.primary_connection_string
-
-    "COSMOS_DB_CONNECTION_STRING"     = azurerm_cosmosdb_account.cosmos.connection_strings[0]
-
-    "FLASK_ENV"                       = "production"
-
-    "WEBSITES_PORT"                  = "8000"
-    
-    "SCM_DO_BUILD_DURING_DEPLOYMENT" = "true"
-
-    "DOCKER_REGISTRY_SERVER_URL"      = "https://${azurerm_container_registry.acr.login_server}"
-    "DOCKER_REGISTRY_SERVER_USERNAME" = azurerm_container_registry.acr.admin_username
-    "DOCKER_REGISTRY_SERVER_PASSWORD" = azurerm_container_registry.acr.admin_password
-    
+  app_settings = {
+    "AZURE_STORAGE_CONNECTION_STRING"     = azurerm_storage_account.storage.primary_connection_string
+    "COSMOS_DB_CONNECTION_STRING"         = azurerm_cosmosdb_account.cosmos.primary_sql_connection_string
+    "FLASK_ENV"                           = "production"
+    "WEBSITES_PORT"                       = "8000"
+    "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
   }
-
 }
+
 # 6. Azure Function App 
-  resource "azurerm_linux_function_app" "worker" {
+resource "azurerm_linux_function_app" "worker" {
   name                       = "ntworker-${local.sufixo}" 
   resource_group_name        = azurerm_resource_group.rg.name
   location                   = azurerm_resource_group.rg.location
-  
-  
   service_plan_id            = azurerm_service_plan.plan.id
   
-  # A Function precisa da Storage Account para gerir os seus ficheiros internos
   storage_account_name       = azurerm_storage_account.storage.name
   storage_account_access_key = azurerm_storage_account.storage.primary_access_key
 
   site_config {
+    always_on = true
     application_stack {
-      python_version = "3.11" 
+      python_version = "3.11"
     }
   }
 
-  # Injeção das chaves 
   app_settings = {
+
+    "COSMOS_DB_DATABASE_NAME"         = azurerm_cosmosdb_sql_database.db.name
+    "COSMOS_DB_CONTAINER_NAME"        = azurerm_cosmosdb_sql_container.coll_apontamentos.name
+    "FUNCTIONS_EXTENSION_VERSION"     = "~4"
     "AZURE_STORAGE_CONNECTION_STRING" = azurerm_storage_account.storage.primary_connection_string
-    "COSMOS_DB_CONNECTION_STRING"     = azurerm_cosmosdb_account.cosmos.connection_strings[0]
+    "COSMOS_DB_CONNECTION_STRING"     = azurerm_cosmosdb_account.cosmos.primary_sql_connection_string
     "FUNCTIONS_WORKER_RUNTIME"        = "python"
+    "AzureWebJobsStorage"             = azurerm_storage_account.storage.primary_connection_string
     "AzureWebJobsFeatureFlags"        = "EnableWorkerIndexing"
-    "SCM_DO_BUILD_DURING_DEPLOYMENT"  = true
+    "DOCKER_REGISTRY_SERVER_URL"      = "https://${azurerm_container_registry.acr.login_server}"
+    "DOCKER_REGISTRY_SERVER_USERNAME" = azurerm_container_registry.acr.admin_username
+    "DOCKER_REGISTRY_SERVER_PASSWORD" = azurerm_container_registry.acr.admin_password
   }
 }
 
@@ -185,7 +187,6 @@ output "chave_do_storage" {
 }
 
 output "chave_do_cosmos" {
-  value     = azurerm_cosmosdb_account.cosmos.connection_strings[0]
+  value     = azurerm_cosmosdb_account.cosmos.primary_sql_connection_string
   sensitive = true
 }
-
