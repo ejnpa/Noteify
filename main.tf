@@ -133,7 +133,8 @@ resource "azurerm_linux_web_app" "webapp" {
   site_config {
     always_on = false 
     application_stack {
-      python_version = "3.11"
+      docker_image     = "${azurerm_container_registry.acr.login_server}/noteifyapp"
+      docker_image_tag = "latest"
     }
   }
   
@@ -144,6 +145,9 @@ resource "azurerm_linux_web_app" "webapp" {
     "WEBSITES_PORT"                       = "8000"
     "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
+    "DOCKER_REGISTRY_SERVER_URL"      = "https://${azurerm_container_registry.acr.login_server}"
+    "DOCKER_REGISTRY_SERVER_USERNAME" = azurerm_container_registry.acr.admin_username
+    "DOCKER_REGISTRY_SERVER_PASSWORD" = azurerm_container_registry.acr.admin_password
   }
 }
 
@@ -168,15 +172,17 @@ resource "azurerm_linux_function_app" "worker" {
 
     "COSMOS_DB_DATABASE_NAME"         = azurerm_cosmosdb_sql_database.db.name
     "COSMOS_DB_CONTAINER_NAME"        = azurerm_cosmosdb_sql_container.coll_apontamentos.name
+
+    # Configurações internas do Azure Functions
     "FUNCTIONS_EXTENSION_VERSION"     = "~4"
+    "FUNCTIONS_WORKER_RUNTIME"        = "python"
+    "AzureWebJobsFeatureFlags"        = "EnableWorkerIndexing"
+    "AzureWebJobsStorage"             = azurerm_storage_account.storage.primary_connection_string
+    
+    # Connection Strings que o processador.py vai ler
     "AZURE_STORAGE_CONNECTION_STRING" = azurerm_storage_account.storage.primary_connection_string
     "COSMOS_DB_CONNECTION_STRING"     = azurerm_cosmosdb_account.cosmos.primary_sql_connection_string
-    "FUNCTIONS_WORKER_RUNTIME"        = "python"
-    "AzureWebJobsStorage"             = azurerm_storage_account.storage.primary_connection_string
-    "AzureWebJobsFeatureFlags"        = "EnableWorkerIndexing"
-    "DOCKER_REGISTRY_SERVER_URL"      = "https://${azurerm_container_registry.acr.login_server}"
-    "DOCKER_REGISTRY_SERVER_USERNAME" = azurerm_container_registry.acr.admin_username
-    "DOCKER_REGISTRY_SERVER_PASSWORD" = azurerm_container_registry.acr.admin_password
+    
   }
 }
 
