@@ -85,6 +85,7 @@ def login():
             if check_password_hash(utilizador_encontrado['password'], password):
                 session['utilizador_nome'] = utilizador_encontrado['nome']
                 session['email'] = utilizador_encontrado['email']
+                flash(f"Olá, {utilizador_encontrado['nome']}!", "saudacao_popup")
                 return redirect(url_for('pagina_inicial'))
             else:
                 return "Email ou palavra-passe incorretos."
