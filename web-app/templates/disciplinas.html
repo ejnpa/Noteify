@@ -100,14 +100,14 @@
                     <p>✍️ <strong>Autor:</strong> {{ apontamento.autor }}</p>
                     <div class="acoes-cartao" style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px; display: flex; gap: 10px;">
                         <a href ="{{apontamento.url_ficheiro or apontamento.url_pdf}}" target="_blank" class="btn-secundario" style="padding: 8px 15px; font-size: 14px;">📄 Ver Apontamento</a>
-                        <a href = "{{ apontamento.url_ficheiro or apontamento.url_pdf }}" download class="btn-principal" style="padding: 8px 15px; font-size: 14px;">⬇️ Baixar</a>
+                        <a href="{{ apontamento.url_ficheiro or apontamento.url_pdf }}" download class="btn-principal btn-baixar">⬇️ Baixar</a>
                     </div>
                 </div>
             {% else %}
-                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: white; border-radius: 10px;">
-                    <h3 style="color: #999;">Nenhum apontamento encontrado com estes filtros. 😔</h3>
-                    <p style="color: #666;">Tenta remover alguns filtros ou pesquisa noutra disciplina.</p>
-                </div>
+                <div class="mensagem-sem-resultados">
+    <h3>Nenhum apontamento encontrado com estes filtros. 😔</h3>
+    <p>Tenta remover alguns filtros ou pesquisa noutra disciplina.</p>
+</div>
             {% endfor %}
         </div>
     </section>
