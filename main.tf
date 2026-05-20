@@ -5,6 +5,9 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 3.0"
     }
+    random ={
+      source = "hashicorp/random"
+    }
   }
 }
 
@@ -23,7 +26,11 @@ locals {
   sufixo = substr(data.azurerm_client_config.current.object_id, 0, 8)
 }
 
-
+resource "random_string" "st_sufixo"{
+  length = 3
+  special = false
+  upper = false
+} 
 
 # 1. Criar o Resource Group
 resource "azurerm_resource_group" "rg" {
@@ -33,7 +40,7 @@ resource "azurerm_resource_group" "rg" {
 
 # 2. Armazenamento
 resource "azurerm_storage_account" "storage" {
-  name                     = "noteifystor${local.sufixo}"
+  name                     = "noteifystor${local.sufixo}${random_string.st_sufixo.result}"
   resource_group_name      = azurerm_resource_group.rg.name
   location                 = azurerm_resource_group.rg.location
   account_tier             = "Standard"
@@ -133,8 +140,10 @@ resource "azurerm_linux_web_app" "webapp" {
   site_config {
     always_on = false 
     application_stack {
-      docker_image     = "${azurerm_container_registry.acr.login_server}/noteifyapp"
-      docker_image_tag = "latest"
+      docker_image_name   = "noteifyapp:latest"
+      docker_registry_url = "https://${azurerm_container_registry.acr.login_server}"
+      docker_registry_username = azurerm_container_registry.acr.admin_username
+      docker_registry_password = azurerm_container_registry.acr.admin_password
     }
   }
   
@@ -143,7 +152,6 @@ resource "azurerm_linux_web_app" "webapp" {
     "COSMOS_DB_CONNECTION_STRING"         = azurerm_cosmosdb_account.cosmos.primary_sql_connection_string
     "FLASK_ENV"                           = "production"
     "WEBSITES_PORT"                       = "8000"
-    "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
     "DOCKER_REGISTRY_SERVER_URL"      = "https://${azurerm_container_registry.acr.login_server}"
     "DOCKER_REGISTRY_SERVER_USERNAME" = azurerm_container_registry.acr.admin_username
@@ -183,6 +191,18 @@ resource "azurerm_linux_function_app" "worker" {
     "AZURE_STORAGE_CONNECTION_STRING" = azurerm_storage_account.storage.primary_connection_string
     "COSMOS_DB_CONNECTION_STRING"     = azurerm_cosmosdb_account.cosmos.primary_sql_connection_string
     
+  }
+}
+
+resource "azurerm_app_service_source_control" "github_link"{
+  app_id = azurerm_linux_function_app.worker.id
+  repo_url         = "https://github.com/ejnpa/Noteify"
+  branch           = "main"
+  github_action_configuration {
+    code_configuration{
+      runtime_stack = "python"
+      runtime_version = "3.11"
+    }
   }
 }
 

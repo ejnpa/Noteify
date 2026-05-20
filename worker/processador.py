@@ -11,7 +11,7 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
     #Ligaçao ao Blob Storage 
     blob_service_client = BlobServiceClient.from_connection_string(os.getenv("AZURE_STORAGE_CONNECTION_STRING"))
     contentor_miniaturas = blob_service_client.get_container_client("miniaturas")
-    contentor_ficheiros = blob_service_client.get_container_client("pdfs-originais")
+    contentor_ficheiros = blob_service_client.get_container_client("ficheiros-originais")
     
     #ligacao ao Cosmos DB
     cosmos_service_client = CosmosClient.from_connection_string(os.getenv("COSMOS_DB_CONNECTION_STRING"))

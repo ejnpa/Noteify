@@ -1,0 +1,694 @@
+{
+  "version": 4,
+  "terraform_version": "1.15.3",
+  "serial": 176,
+  "lineage": "33529790-879d-db46-7967-37ab439f0970",
+  "outputs": {
+    "chave_do_cosmos": {
+      "value": "AccountEndpoint=https://noteify-db-3f5d627f.documents.azure.com:443/;AccountKey=5IX2aiccUISavdmptjukGl3vGoXy9pB6Mm2dI6VvllGeItwChwSrcLdjXfYcIDVTKCGY3M0y1oVTACDbjxGFrA==;",
+      "type": "string",
+      "sensitive": true
+    }
+  },
+  "resources": [
+    {
+      "mode": "data",
+      "type": "azurerm_client_config",
+      "name": "current",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "client_id": "04b07795-8ddb-461a-bbee-02f9e1bf7b46",
+            "id": "Y2xpZW50Q29uZmlncy9jbGllbnRJZD0wNGIwNzc5NS04ZGRiLTQ2MWEtYmJlZS0wMmY5ZTFiZjdiNDY7b2JqZWN0SWQ9M2Y1ZDYyN2YtZmU2OC00YmRhLWE5NzAtMWI4YTNjZTViYzc0O3N1YnNjcmlwdGlvbklkPTc4MTRkZmE2LWYzNmUtNDAwOS05ZmYzLTRjNmI0NTEzYTgyZjt0ZW5hbnRJZD1hODIwZTJmNC1iNGExLTQwN2EtOGY4My01Y2NjMDM3NjEyYzg=",
+            "object_id": "3f5d627f-fe68-4bda-a970-1b8a3ce5bc74",
+            "subscription_id": "7814dfa6-f36e-4009-9ff3-4c6b4513a82f",
+            "tenant_id": "a820e2f4-b4a1-407a-8f83-5ccc037612c8",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_container_registry",
+      "name": "acr",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 2,
+          "attributes": {
+            "admin_enabled": true,
+            "admin_password": "j56hssFU975idyxyk55C1Yj9GAr7MbL7JLX9FhqnEhYdz0EGDkoTJQQJ99CEAC5T7U2Eqg7NAAACAZCRddD5",
+            "admin_username": "noteifyreg3f5d627f2026",
+            "anonymous_pull_enabled": false,
+            "data_endpoint_enabled": false,
+            "encryption": [
+              {
+                "enabled": false,
+                "identity_client_id": "",
+                "key_vault_key_id": ""
+              }
+            ],
+            "export_policy_enabled": true,
+            "georeplications": [],
+            "id": "/subscriptions/7814dfa6-f36e-4009-9ff3-4c6b4513a82f/resourceGroups/Noteify-RG-3f5d627f/providers/Microsoft.ContainerRegistry/registries/noteifyreg3f5d627f2026",
+            "identity": [],
+            "location": "francecentral",
+            "login_server": "noteifyreg3f5d627f2026.azurecr.io",
+            "name": "noteifyreg3f5d627f2026",
+            "network_rule_bypass_option": "AzureServices",
+            "network_rule_set": [],
+            "public_network_access_enabled": true,
+            "quarantine_policy_enabled": false,
+            "resource_group_name": "Noteify-RG-3f5d627f",
+            "retention_policy": [
+              {
+                "days": 7,
+                "enabled": false
+              }
+            ],
+            "sku": "Basic",
+            "tags": null,
+            "timeouts": null,
+            "trust_policy": [
+              {
+                "enabled": false
+              }
+            ],
+            "zone_redundancy_enabled": false
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "admin_password"
+              }
+            ]
+          ],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjE4MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjoxODAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIyIn0=",
+          "dependencies": [
+            "azurerm_resource_group.rg",
+            "data.azurerm_client_config.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_cosmosdb_account",
+      "name": "cosmos",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "access_key_metadata_writes_enabled": true,
+            "analytical_storage": [
+              {
+                "schema_type": "WellDefined"
+              }
+            ],
+            "analytical_storage_enabled": false,
+            "automatic_failover_enabled": false,
+            "backup": [
+              {
+                "interval_in_minutes": 240,
+                "retention_in_hours": 8,
+                "storage_redundancy": "Geo",
+                "tier": "",
+                "type": "Periodic"
+              }
+            ],
+            "burst_capacity_enabled": false,
+            "capabilities": [
+              {
+                "name": "EnableServerless"
+              }
+            ],
+            "capacity": [],
+            "connection_strings": [
+              "AccountEndpoint=https://noteify-db-3f5d627f.documents.azure.com:443/;AccountKey=5IX2aiccUISavdmptjukGl3vGoXy9pB6Mm2dI6VvllGeItwChwSrcLdjXfYcIDVTKCGY3M0y1oVTACDbjxGFrA==;",
+              "AccountEndpoint=https://noteify-db-3f5d627f.documents.azure.com:443/;AccountKey=HyUnyaYCe0qwaeCFVLUoWHEP7OP5DQ5dGmrC8wOnX8C0fkaGeFLxZYBMT8dZ1tQLFlwHql4YP1dBACDbRmkrxQ==;",
+              "AccountEndpoint=https://noteify-db-3f5d627f.documents.azure.com:443/;AccountKey=0DFQ4PztoNjw3YAsVyXMWS9C4EOAJYwZYnEQzE5O1LO1cqGtAGHUMkVAQmAOEepk8L5eubkP0PVnACDb1FP4Ow==;",
+              "AccountEndpoint=https://noteify-db-3f5d627f.documents.azure.com:443/;AccountKey=OpcyNulckjqS7tifOflXVY4M9DL9Q9we4GQFWzEFhCNCauK2RkIEWh1QqmZWS8WAQXLsRzBLdOIaACDb4NIJJA==;"
+            ],
+            "consistency_policy": [
+              {
+                "consistency_level": "Session",
+                "max_interval_in_seconds": 5,
+                "max_staleness_prefix": 100
+              }
+            ],
+            "cors_rule": [],
+            "create_mode": "",
+            "default_identity_type": "FirstPartyIdentity",
+            "enable_automatic_failover": false,
+            "enable_free_tier": false,
+            "enable_multiple_write_locations": false,
+            "endpoint": "https://noteify-db-3f5d627f.documents.azure.com:443/",
+            "free_tier_enabled": false,
+            "geo_location": [
+              {
+                "failover_priority": 0,
+                "id": "noteify-db-3f5d627f-francecentral",
+                "location": "francecentral",
+                "zone_redundant": false
+              }
+            ],
+            "id": "/subscriptions/7814dfa6-f36e-4009-9ff3-4c6b4513a82f/resourceGroups/Noteify-RG-3f5d627f/providers/Microsoft.DocumentDB/databaseAccounts/noteify-db-3f5d627f",
+            "identity": [],
+            "ip_range_filter": "",
+            "is_virtual_network_filter_enabled": false,
+            "key_vault_key_id": null,
+            "kind": "GlobalDocumentDB",
+            "local_authentication_disabled": false,
+            "location": "francecentral",
+            "minimal_tls_version": "Tls12",
+            "mongo_server_version": null,
+            "multiple_write_locations_enabled": false,
+            "name": "noteify-db-3f5d627f",
+            "network_acl_bypass_for_azure_services": false,
+            "network_acl_bypass_ids": null,
+            "offer_type": "Standard",
+            "partition_merge_enabled": false,
+            "primary_key": "5IX2aiccUISavdmptjukGl3vGoXy9pB6Mm2dI6VvllGeItwChwSrcLdjXfYcIDVTKCGY3M0y1oVTACDbjxGFrA==",
+            "primary_mongodb_connection_string": null,
+            "primary_readonly_key": "0DFQ4PztoNjw3YAsVyXMWS9C4EOAJYwZYnEQzE5O1LO1cqGtAGHUMkVAQmAOEepk8L5eubkP0PVnACDb1FP4Ow==",
+            "primary_readonly_mongodb_connection_string": null,
+            "primary_readonly_sql_connection_string": "AccountEndpoint=https://noteify-db-3f5d627f.documents.azure.com:443/;AccountKey=0DFQ4PztoNjw3YAsVyXMWS9C4EOAJYwZYnEQzE5O1LO1cqGtAGHUMkVAQmAOEepk8L5eubkP0PVnACDb1FP4Ow==;",
+            "primary_sql_connection_string": "AccountEndpoint=https://noteify-db-3f5d627f.documents.azure.com:443/;AccountKey=5IX2aiccUISavdmptjukGl3vGoXy9pB6Mm2dI6VvllGeItwChwSrcLdjXfYcIDVTKCGY3M0y1oVTACDbjxGFrA==;",
+            "public_network_access_enabled": true,
+            "read_endpoints": [
+              "https://noteify-db-3f5d627f-francecentral.documents.azure.com:443/"
+            ],
+            "resource_group_name": "Noteify-RG-3f5d627f",
+            "restore": [],
+            "secondary_key": "HyUnyaYCe0qwaeCFVLUoWHEP7OP5DQ5dGmrC8wOnX8C0fkaGeFLxZYBMT8dZ1tQLFlwHql4YP1dBACDbRmkrxQ==",
+            "secondary_mongodb_connection_string": null,
+            "secondary_readonly_key": "OpcyNulckjqS7tifOflXVY4M9DL9Q9we4GQFWzEFhCNCauK2RkIEWh1QqmZWS8WAQXLsRzBLdOIaACDb4NIJJA==",
+            "secondary_readonly_mongodb_connection_string": null,
+            "secondary_readonly_sql_connection_string": "AccountEndpoint=https://noteify-db-3f5d627f.documents.azure.com:443/;AccountKey=OpcyNulckjqS7tifOflXVY4M9DL9Q9we4GQFWzEFhCNCauK2RkIEWh1QqmZWS8WAQXLsRzBLdOIaACDb4NIJJA==;",
+            "secondary_sql_connection_string": "AccountEndpoint=https://noteify-db-3f5d627f.documents.azure.com:443/;AccountKey=HyUnyaYCe0qwaeCFVLUoWHEP7OP5DQ5dGmrC8wOnX8C0fkaGeFLxZYBMT8dZ1tQLFlwHql4YP1dBACDbRmkrxQ==;",
+            "tags": null,
+            "timeouts": null,
+            "virtual_network_rule": [],
+            "write_endpoints": [
+              "https://noteify-db-3f5d627f-francecentral.documents.azure.com:443/"
+            ]
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "connection_strings"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "primary_key"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "primary_mongodb_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "primary_readonly_key"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "primary_readonly_mongodb_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "primary_readonly_sql_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "primary_sql_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "secondary_key"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "secondary_mongodb_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "secondary_readonly_key"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "secondary_readonly_mongodb_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "secondary_readonly_sql_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "secondary_sql_connection_string"
+              }
+            ]
+          ],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMDgwMDAwMDAwMDAwMCwiZGVsZXRlIjoxMDgwMDAwMDAwMDAwMCwicmVhZCI6MzAwMDAwMDAwMDAwLCJ1cGRhdGUiOjEwODAwMDAwMDAwMDAwfX0=",
+          "dependencies": [
+            "azurerm_resource_group.rg",
+            "data.azurerm_client_config.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_cosmosdb_sql_container",
+      "name": "coll_apontamentos",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "account_name": "noteify-db-3f5d627f",
+            "analytical_storage_ttl": null,
+            "autoscale_settings": [],
+            "conflict_resolution_policy": [
+              {
+                "conflict_resolution_path": "/_ts",
+                "conflict_resolution_procedure": "",
+                "mode": "LastWriterWins"
+              }
+            ],
+            "database_name": "NoteifyDB",
+            "default_ttl": null,
+            "id": "/subscriptions/7814dfa6-f36e-4009-9ff3-4c6b4513a82f/resourceGroups/Noteify-RG-3f5d627f/providers/Microsoft.DocumentDB/databaseAccounts/noteify-db-3f5d627f/sqlDatabases/NoteifyDB/containers/apontamentos",
+            "indexing_policy": [
+              {
+                "composite_index": [],
+                "excluded_path": [],
+                "included_path": [
+                  {
+                    "path": "/*"
+                  }
+                ],
+                "indexing_mode": "consistent",
+                "spatial_index": []
+              }
+            ],
+            "name": "apontamentos",
+            "partition_key_kind": "Hash",
+            "partition_key_path": "/id",
+            "partition_key_paths": [
+              "/id"
+            ],
+            "partition_key_version": null,
+            "resource_group_name": "Noteify-RG-3f5d627f",
+            "throughput": null,
+            "timeouts": null,
+            "unique_key": []
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjE4MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjoxODAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0=",
+          "dependencies": [
+            "azurerm_cosmosdb_account.cosmos",
+            "azurerm_cosmosdb_sql_database.db",
+            "azurerm_resource_group.rg",
+            "data.azurerm_client_config.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_cosmosdb_sql_container",
+      "name": "coll_users",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "account_name": "noteify-db-3f5d627f",
+            "analytical_storage_ttl": null,
+            "autoscale_settings": [],
+            "conflict_resolution_policy": [
+              {
+                "conflict_resolution_path": "/_ts",
+                "conflict_resolution_procedure": "",
+                "mode": "LastWriterWins"
+              }
+            ],
+            "database_name": "NoteifyDB",
+            "default_ttl": null,
+            "id": "/subscriptions/7814dfa6-f36e-4009-9ff3-4c6b4513a82f/resourceGroups/Noteify-RG-3f5d627f/providers/Microsoft.DocumentDB/databaseAccounts/noteify-db-3f5d627f/sqlDatabases/NoteifyDB/containers/utilizadores",
+            "indexing_policy": [
+              {
+                "composite_index": [],
+                "excluded_path": [],
+                "included_path": [
+                  {
+                    "path": "/*"
+                  }
+                ],
+                "indexing_mode": "consistent",
+                "spatial_index": []
+              }
+            ],
+            "name": "utilizadores",
+            "partition_key_kind": "Hash",
+            "partition_key_path": "/email",
+            "partition_key_paths": [
+              "/email"
+            ],
+            "partition_key_version": null,
+            "resource_group_name": "Noteify-RG-3f5d627f",
+            "throughput": null,
+            "timeouts": null,
+            "unique_key": []
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjE4MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjoxODAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0=",
+          "dependencies": [
+            "azurerm_cosmosdb_account.cosmos",
+            "azurerm_cosmosdb_sql_database.db",
+            "azurerm_resource_group.rg",
+            "data.azurerm_client_config.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_cosmosdb_sql_database",
+      "name": "db",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "account_name": "noteify-db-3f5d627f",
+            "autoscale_settings": [],
+            "id": "/subscriptions/7814dfa6-f36e-4009-9ff3-4c6b4513a82f/resourceGroups/Noteify-RG-3f5d627f/providers/Microsoft.DocumentDB/databaseAccounts/noteify-db-3f5d627f/sqlDatabases/NoteifyDB",
+            "name": "NoteifyDB",
+            "resource_group_name": "Noteify-RG-3f5d627f",
+            "throughput": null,
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjE4MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjoxODAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0=",
+          "dependencies": [
+            "azurerm_cosmosdb_account.cosmos",
+            "azurerm_resource_group.rg",
+            "data.azurerm_client_config.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_resource_group",
+      "name": "rg",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "/subscriptions/7814dfa6-f36e-4009-9ff3-4c6b4513a82f/resourceGroups/Noteify-RG-3f5d627f",
+            "location": "francecentral",
+            "managed_by": "",
+            "name": "Noteify-RG-3f5d627f",
+            "tags": null,
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo1NDAwMDAwMDAwMDAwLCJkZWxldGUiOjU0MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjo1NDAwMDAwMDAwMDAwfX0=",
+          "dependencies": [
+            "data.azurerm_client_config.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_service_plan",
+      "name": "plan",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "app_service_environment_id": "",
+            "id": "/subscriptions/7814dfa6-f36e-4009-9ff3-4c6b4513a82f/resourceGroups/Noteify-RG-3f5d627f/providers/Microsoft.Web/serverFarms/noteify-plan-3f5d627f",
+            "kind": "linux",
+            "location": "francecentral",
+            "maximum_elastic_worker_count": 1,
+            "name": "noteify-plan-3f5d627f",
+            "os_type": "Linux",
+            "per_site_scaling_enabled": false,
+            "reserved": true,
+            "resource_group_name": "Noteify-RG-3f5d627f",
+            "sku_name": "B1",
+            "tags": null,
+            "timeouts": null,
+            "worker_count": 1,
+            "zone_balancing_enabled": false
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozNjAwMDAwMDAwMDAwLCJkZWxldGUiOjM2MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjozNjAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0=",
+          "dependencies": [
+            "azurerm_resource_group.rg",
+            "data.azurerm_client_config.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "name": "storage",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "status": "tainted",
+          "schema_version": 4,
+          "attributes": {
+            "access_tier": null,
+            "account_kind": "StorageV2",
+            "account_replication_type": "LRS",
+            "account_tier": "Standard",
+            "allow_nested_items_to_be_public": true,
+            "allowed_copy_scope": null,
+            "azure_files_authentication": [],
+            "blob_properties": null,
+            "cross_tenant_replication_enabled": true,
+            "custom_domain": [],
+            "customer_managed_key": [],
+            "default_to_oauth_authentication": false,
+            "dns_endpoint_type": "Standard",
+            "edge_zone": null,
+            "enable_https_traffic_only": null,
+            "https_traffic_only_enabled": null,
+            "id": "/subscriptions/7814dfa6-f36e-4009-9ff3-4c6b4513a82f/resourceGroups/Noteify-RG-3f5d627f/providers/Microsoft.Storage/storageAccounts/noteifystor3f5d627f",
+            "identity": [],
+            "immutability_policy": [],
+            "infrastructure_encryption_enabled": false,
+            "is_hns_enabled": false,
+            "large_file_share_enabled": null,
+            "local_user_enabled": true,
+            "location": "francecentral",
+            "min_tls_version": "TLS1_2",
+            "name": "noteifystor3f5d627f",
+            "network_rules": null,
+            "nfsv3_enabled": false,
+            "primary_access_key": null,
+            "primary_blob_connection_string": null,
+            "primary_blob_endpoint": null,
+            "primary_blob_host": null,
+            "primary_blob_internet_endpoint": null,
+            "primary_blob_internet_host": null,
+            "primary_blob_microsoft_endpoint": null,
+            "primary_blob_microsoft_host": null,
+            "primary_connection_string": null,
+            "primary_dfs_endpoint": null,
+            "primary_dfs_host": null,
+            "primary_dfs_internet_endpoint": null,
+            "primary_dfs_internet_host": null,
+            "primary_dfs_microsoft_endpoint": null,
+            "primary_dfs_microsoft_host": null,
+            "primary_file_endpoint": null,
+            "primary_file_host": null,
+            "primary_file_internet_endpoint": null,
+            "primary_file_internet_host": null,
+            "primary_file_microsoft_endpoint": null,
+            "primary_file_microsoft_host": null,
+            "primary_location": null,
+            "primary_queue_endpoint": null,
+            "primary_queue_host": null,
+            "primary_queue_microsoft_endpoint": null,
+            "primary_queue_microsoft_host": null,
+            "primary_table_endpoint": null,
+            "primary_table_host": null,
+            "primary_table_microsoft_endpoint": null,
+            "primary_table_microsoft_host": null,
+            "primary_web_endpoint": null,
+            "primary_web_host": null,
+            "primary_web_internet_endpoint": null,
+            "primary_web_internet_host": null,
+            "primary_web_microsoft_endpoint": null,
+            "primary_web_microsoft_host": null,
+            "public_network_access_enabled": true,
+            "queue_encryption_key_type": "Service",
+            "queue_properties": null,
+            "resource_group_name": "Noteify-RG-3f5d627f",
+            "routing": null,
+            "sas_policy": [],
+            "secondary_access_key": null,
+            "secondary_blob_connection_string": null,
+            "secondary_blob_endpoint": null,
+            "secondary_blob_host": null,
+            "secondary_blob_internet_endpoint": null,
+            "secondary_blob_internet_host": null,
+            "secondary_blob_microsoft_endpoint": null,
+            "secondary_blob_microsoft_host": null,
+            "secondary_connection_string": null,
+            "secondary_dfs_endpoint": null,
+            "secondary_dfs_host": null,
+            "secondary_dfs_internet_endpoint": null,
+            "secondary_dfs_internet_host": null,
+            "secondary_dfs_microsoft_endpoint": null,
+            "secondary_dfs_microsoft_host": null,
+            "secondary_file_endpoint": null,
+            "secondary_file_host": null,
+            "secondary_file_internet_endpoint": null,
+            "secondary_file_internet_host": null,
+            "secondary_file_microsoft_endpoint": null,
+            "secondary_file_microsoft_host": null,
+            "secondary_location": null,
+            "secondary_queue_endpoint": null,
+            "secondary_queue_host": null,
+            "secondary_queue_microsoft_endpoint": null,
+            "secondary_queue_microsoft_host": null,
+            "secondary_table_endpoint": null,
+            "secondary_table_host": null,
+            "secondary_table_microsoft_endpoint": null,
+            "secondary_table_microsoft_host": null,
+            "secondary_web_endpoint": null,
+            "secondary_web_host": null,
+            "secondary_web_internet_endpoint": null,
+            "secondary_web_internet_host": null,
+            "secondary_web_microsoft_endpoint": null,
+            "secondary_web_microsoft_host": null,
+            "sftp_enabled": false,
+            "share_properties": null,
+            "shared_access_key_enabled": true,
+            "static_website": null,
+            "table_encryption_key_type": "Service",
+            "tags": null,
+            "timeouts": null
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "primary_access_key"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "primary_blob_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "primary_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "secondary_access_key"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "secondary_blob_connection_string"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "secondary_connection_string"
+              }
+            ]
+          ],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozNjAwMDAwMDAwMDAwLCJkZWxldGUiOjM2MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjozNjAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiI0In0=",
+          "dependencies": [
+            "azurerm_resource_group.rg",
+            "data.azurerm_client_config.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "null_resource",
+      "name": "build_docker_webapp",
+      "provider": "provider[\"registry.terraform.io/hashicorp/null\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "3283088954052586291",
+            "triggers": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "azurerm_container_registry.acr",
+            "azurerm_resource_group.rg",
+            "data.azurerm_client_config.current"
+          ]
+        }
+      ]
+    }
+  ],
+  "check_results": null
+}

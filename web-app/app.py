@@ -193,8 +193,6 @@ def upload():
                 # Guardar metadados no Storage
                 blob_client = contentor_ficheiros.get_blob_client(ficheiro.filename)
                 blob_client.upload_blob(ficheiro, overwrite=True, metadata=sticker)   
-                
-                tabela_apontamentos.create_item(sticker)
 
                 flash("Ficheiro enviado!", "success")
                 return redirect(url_for('meus_apontamentos'))

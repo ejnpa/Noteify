@@ -4,9 +4,9 @@ from processador import tratar_ficheiro
 app = func.FunctionApp()\
 
 # (Trigger)
-# Isto diz: "Fica à escuta na pasta 'pdfs-originais'. Quando algo cair lá, corre esta função!"
+# Isto diz: "Fica à escuta na pasta 'ficheiros-originais'. Quando algo cair lá, corre esta função!"
 @app.blob_trigger(arg_name="meublob", 
-                  path="pdfs-originais/{name}", 
+                  path="ficheiros-originais/{name}", 
                   connection="AZURE_STORAGE_CONNECTION_STRING")
 def processar_ficheiro_background(meublob: func.InputStream):
     nome_ficheiro = meublob.name.split('/')[-1]  # Pega só o nome do ficheiro, sem a pasta
