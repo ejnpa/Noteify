@@ -4,9 +4,10 @@ import unicodedata
 import uuid
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash,secure_filename
 from azure.cosmos import CosmosClient
-from azure.storage.blob import BlobServiceClient
+from azure.storage.blob import BlobServiceClient, ContentSettings
+
  
 
 
@@ -186,7 +187,8 @@ def upload():
             ano = request.form.get('ano')
             disciplina = request.form.get('disciplina')        
            
-            if ficheiro and ficheiro.filename != '' :
+            if ficheiro and ficheiro.filename != '' and ficheiros_permitidos(ficheiro.filename):
+                nome_seguro = secure_filename(ficheiro.filename)
                 id_unico = str(uuid.uuid4())
                 sticker = {
                     "id": id_unico,
@@ -196,12 +198,13 @@ def upload():
                     "ano": limpar_metadados(ano),
                     "disciplina": limpar_metadados(disciplina),
                     "autor": limpar_metadados(session['utilizador_nome']),
-                    "nome_ficheiro": ficheiro.filename
+                    "nome_ficheiro": nome_seguro
                 }
-                
+                config_ficheiro = ContentSettings(content_type=ficheiro.content_type) 
                 # Guardar metadados no Storage
-                blob_client = contentor_ficheiros.get_blob_client(ficheiro.filename)
-                blob_client.upload_blob(ficheiro, overwrite=True, metadata=sticker)   
+                blob_client = contentor_ficheiros.get_blob_client(nome_seguro)
+                blob_client.upload_blob(ficheiro, overwrite=True, content_settings=config_ficheiro, metadata=sticker)
+               
 
                 flash("Ficheiro enviado!", "success")
                 return redirect(url_for('meus_apontamentos'))
