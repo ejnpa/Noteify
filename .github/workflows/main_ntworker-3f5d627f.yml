@@ -52,13 +52,6 @@ jobs:
         with:
           name: python-app
 
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_1A8ACCADC2E941B0A5E2F09888D3B781 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_C865839BFCFD4905A45916C2014236F4 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_CB91F8146B5A4E0182BFF37F184B1616 }}
-
       - name: 'Deploy to Azure Functions'
         uses: Azure/functions-action@v1
         id: deploy-to-function
@@ -66,5 +59,6 @@ jobs:
           app-name: 'ntworker-3f5d627f'
           slot-name: 'Production'
           package: 'release.zip'
+          publish-profile: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
           scm-do-build-during-deployment: false
           enable-oryx-build: false
