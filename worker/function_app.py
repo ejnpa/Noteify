@@ -1,7 +1,7 @@
 import azure.functions as func 
 from processador import tratar_ficheiro
 # Inicia a aplicação da Azure Function
-app = func.FunctionApp()\
+app = func.FunctionApp()
 
 # (Trigger)
 # Isto diz: "Fica à escuta na pasta 'ficheiros-originais'. Quando algo cair lá, corre esta função!"
@@ -10,9 +10,9 @@ app = func.FunctionApp()\
                   connection="AZURE_STORAGE_CONNECTION_STRING")
 def processar_ficheiro_background(meublob: func.InputStream):
     nome_ficheiro = meublob.name.split('/')[-1]  # Pega só o nome do ficheiro, sem a pasta
-    dados_ficheiro = meublob.read()  # Lê o conteúdo do ficheiro
     
-    tratar_ficheiro(nome_ficheiro, dados_ficheiro)  # Chama a função que processa o ficheiro
+    
+    tratar_ficheiro(nome_ficheiro, meublob)  # Chama a função que processa o ficheiro
     
       
 @app.route(route="saudacao", auth_level=func.AuthLevel.ANONYMOUS)
