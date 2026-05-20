@@ -144,6 +144,7 @@ resource "azurerm_linux_web_app" "webapp" {
       docker_registry_url = "https://${azurerm_container_registry.acr.login_server}"
       docker_registry_username = azurerm_container_registry.acr.admin_username
       docker_registry_password = azurerm_container_registry.acr.admin_password
+      
     }
   }
   
@@ -156,6 +157,7 @@ resource "azurerm_linux_web_app" "webapp" {
     "DOCKER_REGISTRY_SERVER_URL"      = "https://${azurerm_container_registry.acr.login_server}"
     "DOCKER_REGISTRY_SERVER_USERNAME" = azurerm_container_registry.acr.admin_username
     "DOCKER_REGISTRY_SERVER_PASSWORD" = azurerm_container_registry.acr.admin_password
+    "AZURE_FUNCTION_URL"         = "https://${azurerm_linux_function_app.function.default_hostname}"
   }
 }
 

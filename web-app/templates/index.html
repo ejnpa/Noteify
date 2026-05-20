@@ -46,42 +46,43 @@
 
     <script>
     const nomeUser = "{{ session['utilizador_nome'] if session.get('utilizador_nome') else '' }}";
-    console.log("Utilizador detetado na sessão:", nomeUser);
-
-    if(nomeUser && nomeUser !== "") {
-        const urlFunction = `https://noteify-worker-2026.azurewebsites.net/api/saudacao?nome=${encodeURIComponent(nomeUser)}`;
-        console.log("A chamar URL:", urlFunction);
-        
-        fetch(urlFunction)
+    
+    // Verifica se há utilizador E se o pop-up ainda não foi mostrado nesta sessão
+    if(nomeUser && nomeUser !== "" && !sessionStorage.getItem('saudacaoVista')) {
+            const functionBaseUrl = "{{ azure_function_url }}";
+            const urlFunction = `${functionBaseUrl}/api/saudacao?nome=${encodeURIComponent(nomeUser)}`;
+                    fetch(urlFunction)
             .then(response => {
-                console.log("Resposta recebida da Cloud. Status:", response.status);
                 if (!response.ok) throw new Error('Erro na Azure Function');
                 return response.text();
             })
             .then(mensagemDaCloud => {
-                console.log("Mensagem recebida:", mensagemDaCloud);
+                
+                sessionStorage.setItem('saudacaoVista', 'true');
+
+                //  DISPARAR FOGO DE ARTIFÍCIO
                 confetti({
                     particleCount: 150,
                     spread: 100,
-                    origin: { y: 0.6 } // Dispara um pouco abaixo do meio do ecrã
+                    origin: { y: 0.6 } 
                 });
 
-                // 2. Mostrar o pop-up com a mensagem
+                // POP-UP COM DORITOS 
                 Swal.fire({
                     title: '🎉 Parabéns! 🎉',
                     text: mensagemDaCloud,
-                    icon: 'success', // Mostra o ícone verde de sucesso
-                    confirmButtonText: 'Obrigado!',
+                    imageUrl: 'https://media.tenor.com/4Y9H_f4S8m8AAAAM/doritos-chips.gif', // GIF dos Doritos
+                    imageWidth: 200,
+                    imageAlt: 'Doritos',
+                    confirmButtonText: 'Bora Estudar!',
                     confirmButtonColor: '#2b5876',
-                    timer: 4000,
+                    timer: 5000,
                     timerProgressBar: true
                 });
             })
             .catch(error => {
-                console.error('Erro real no fetch:', error);
+                console.error('A Azure Function não respondeu:', error);
             });
-    } else {
-        console.warn("Aviso: Nenhum utilizador logado. O fetch não foi executado.");
     }
-</script>
+    </script>
 {% endblock %}

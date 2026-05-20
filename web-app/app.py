@@ -30,6 +30,15 @@ contentor_ficheiros = blob_servive_client.get_container_client("ficheiros-origin
 
 
 app = Flask(__name__)
+
+@app.context_processor
+def inject_cloud_config():
+    return dict(
+        azure_function_url=os.getenv("AZURE_FUNCTION_URL", "https://ntworker-3f5d627f.azurewebsites.net")
+    )
+
+
+
 app.secret_key = "super_chave_segura"
 ALLOWED_EXTENSIONS = {'pdf', 'png','jpg','docx', 'txt','xlsx'}
 
