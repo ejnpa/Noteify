@@ -27,6 +27,9 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
     titulo_real = sticker.get('titulo', 'Sem Título')
     disciplina_real = sticker.get('disciplina', 'Sem Disciplina')
     autor_real = sticker.get('autor', 'Desconhecido')
+    escola_real = sticker.get('escola', 'Sem Escola')
+    curso_real = sticker.get('curso', 'Sem Curso')
+    ano_real = sticker.get('ano', 'Sem Ano')
 
     extensao = nome_ficheiro.rsplit('.', 1) [1].lower() if '.' in nome_ficheiro else ''
     url_imagem = ""
@@ -60,6 +63,9 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
         "titulo" : titulo_real,
         "disciplina": disciplina_real,
         "autor": autor_real,
+        "escola": escola_real,
+        "curso": curso_real,
+        "ano": ano_real,
         "url_ficheiro": url_ficheiro,
         "url_imagem": url_imagem
     }
