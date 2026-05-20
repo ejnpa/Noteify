@@ -30,15 +30,17 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
 
     extensao = nome_ficheiro.rsplit('.', 1) [1].lower() if '.' in nome_ficheiro else ''
     url_imagem = ""
+    
+    dados_bytes = dados_ficheiro.read()
 
     if extensao == 'pdf':
-        pdf = pdfium.PdfDocument(dados_ficheiro)
+        pdf = pdfium.PdfDocument(dados_bytes)
         pagina = pdf[0]
         
         imagem_pil = pagina.render(scale=2).to_pil()
         
         buffer= io.BytesIO()
-        imagem_pil= imagem_pil.save(buffer, format="PNG")
+        imagem_pil.save(buffer, format="PNG")
         img_bytes = buffer.getvalue()
         pdf.close()
         
@@ -47,11 +49,11 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
         url_imagem = f"https://{blob_service_client.account_name}.blob.core.windows.net/miniaturas/{nome_imagem}"
     elif extensao in ['jpg', 'jpeg', 'png']:
         nome_imagem = nome_ficheiro
-        contentor_miniaturas.upload_blob(nome_imagem, dados_ficheiro, overwrite=True)
+        contentor_miniaturas.get_blob_client(nome_imagem).upload_blob(dados_bytes, overwrite=True)
         url_imagem = f"https://{blob_service_client.account_name}.blob.core.windows.net/miniaturas/{nome_imagem}"
     
     
-    url_ficheiro = f"https://{blob_service_client.account_name}.blob.core.windows.net/pdfs-originais/{nome_ficheiro}"
+    url_ficheiro = f"https://{blob_service_client.account_name}.blob.core.windows.net/ficheiros-originais/{nome_ficheiro}"
     apontamento = {
         "id": str(uuid.uuid4()),
         "nome_ficheiro": nome_ficheiro,
