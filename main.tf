@@ -5,9 +5,6 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 3.0"
     }
-    random ={
-      source = "hashicorp/random"
-    }
   }
 }
 
@@ -26,12 +23,6 @@ locals {
   sufixo = substr(data.azurerm_client_config.current.object_id, 0, 8)
 }
 
-resource "random_string" "st_sufixo"{
-  length = 3
-  special = false
-  upper = false
-} 
-
 # 1. Criar o Resource Group
 resource "azurerm_resource_group" "rg" {
   name     = "Noteify-RG-${local.sufixo}"
@@ -40,7 +31,7 @@ resource "azurerm_resource_group" "rg" {
 
 # 2. Armazenamento
 resource "azurerm_storage_account" "storage" {
-  name                     = "noteifystor${local.sufixo}${random_string.st_sufixo.result}"
+  name                     = "noteifystor2${local.sufixo}"
   resource_group_name      = azurerm_resource_group.rg.name
   location                 = azurerm_resource_group.rg.location
   account_tier             = "Standard"
@@ -170,6 +161,8 @@ resource "azurerm_linux_function_app" "worker" {
   
   storage_account_name       = azurerm_storage_account.storage.name
   storage_account_access_key = azurerm_storage_account.storage.primary_access_key
+  webdeploy_publish_basic_authentication_enabled = true
+  ftp_publish_basic_authentication_enabled       = true
 
   site_config {
     always_on = true
@@ -229,4 +222,15 @@ AZURE_FUNCTION_URL="https://${azurerm_linux_function_app.worker.default_hostname
 FLASK_ENV="development"
 FLASK_DEBUG=1
 EOT
+}
+
+resource "null_resource" "update_github" {
+  depends_on = [azurerm_app_service_source_control.github_link]
+  triggers={
+    always_run = timestamp()
+  }
+  provisioner "local-exec" {
+    interpreter = ["PowerShell", "-ExecutionPolicy", "Bypass", "-Command"]
+    command     = "& \"$PWD\\deploy.ps1\" '${azurerm_linux_function_app.worker.name}' '${azurerm_resource_group.rg.name}'"
+}
 }
