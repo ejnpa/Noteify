@@ -131,7 +131,7 @@ resource "azurerm_service_plan" "plan" {
 }
 
 resource "azurerm_linux_web_app" "webapp" {
-  name                = "noteify-app-${local.sufixo}-v2"
+  name                = "noteify-app-${local.sufixo}"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_service_plan.plan.location
   service_plan_id     = azurerm_service_plan.plan.id
@@ -157,7 +157,7 @@ resource "azurerm_linux_web_app" "webapp" {
     "DOCKER_REGISTRY_SERVER_URL"      = "https://${azurerm_container_registry.acr.login_server}"
     "DOCKER_REGISTRY_SERVER_USERNAME" = azurerm_container_registry.acr.admin_username
     "DOCKER_REGISTRY_SERVER_PASSWORD" = azurerm_container_registry.acr.admin_password
-    "AZURE_FUNCTION_URL"         = "https://${azurerm_linux_function_app.function.default_hostname}"
+    "AZURE_FUNCTION_URL"         = "https://${azurerm_linux_function_app.worker.default_hostname}"
   }
 }
 
@@ -217,4 +217,16 @@ output "chave_do_storage" {
 output "chave_do_cosmos" {
   value     = azurerm_cosmosdb_account.cosmos.primary_sql_connection_string
   sensitive = true
+}
+
+# GERA AUTOMATICAMENTE O FICHEIRO .ENV COM AS NOVAS CHAVES
+resource "local_file" "env_local" {
+  filename = "${path.module}/web-app/.env" # Altera para "${path.module}/web-app/.env" se a tua pasta do Flask for subpasta
+  content  = <<EOT
+AZURE_STORAGE_CONNECTION_STRING="${azurerm_storage_account.storage.primary_connection_string}"
+COSMOS_DB_CONNECTION_STRING="${azurerm_cosmosdb_account.cosmos.primary_sql_connection_string}"
+AZURE_FUNCTION_URL="https://${azurerm_linux_function_app.worker.default_hostname}"
+FLASK_ENV="development"
+FLASK_DEBUG=1
+EOT
 }

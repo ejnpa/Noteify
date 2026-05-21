@@ -4,7 +4,8 @@ import unicodedata
 import uuid
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-from werkzeug.security import generate_password_hash, check_password_hash,secure_filename
+from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 from azure.cosmos import CosmosClient
 from azure.storage.blob import BlobServiceClient, ContentSettings
 
@@ -66,7 +67,6 @@ def limpar_metadados(texto):
 
 @app.route('/')
 def pagina_inicial():
-    print("A procurar apontamentos na base de dados...")
     lista_apontamentos = list(tabela_apontamentos.query_items(
         query="SELECT * FROM c", enable_cross_partition_query=True))
     return render_template('index.html', apontamentos=lista_apontamentos)
