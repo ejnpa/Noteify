@@ -1,5 +1,6 @@
 import azure.functions as func 
 from processador import tratar_ficheiro
+
 # Inicia a aplicação da Azure Function
 app = func.FunctionApp()
 

@@ -5,7 +5,9 @@ import pypdfium2 as pdfium
 from azure.storage.blob import BlobServiceClient
 from azure.cosmos import CosmosClient
 
-##testes
+    #Função principal acionada em segundo plano.
+    #Recebe o ficheiro que acabou de ser feito upload, extrai uma miniatura,
+    #lê os metadados e regista o apontamento no Cosmos DB.
 def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
     
     #Ligaçao ao Blob Storage 
@@ -37,18 +39,24 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
     dados_bytes = dados_ficheiro.read()
 
     if extensao == 'pdf':
+        # Abre o PDF em memória com o pypdfium2
         pdf = pdfium.PdfDocument(dados_bytes)
-        pagina = pdf[0]
+        pagina = pdf[0] # Seleciona apenas a primeira página (capa)
         
+        # Renderiza a página e converte para o formato de imagem
         imagem_pil = pagina.render(scale=2).to_pil()
         
+        # Cria um  Buffer para gravar a imagem
         buffer= io.BytesIO()
         imagem_pil.save(buffer, format="PNG")
         img_bytes = buffer.getvalue()
         pdf.close()
         
+        # Troca a extensão de .pdf para .png no nome e envia para a pasta de miniaturas
         nome_imagem = nome_ficheiro.replace('.pdf', '.png') 
         contentor_miniaturas.get_blob_client(nome_imagem).upload_blob(img_bytes, overwrite=True)
+        
+        # Constrói o link público da miniatura
         url_imagem = f"https://{blob_service_client.account_name}.blob.core.windows.net/miniaturas/{nome_imagem}"
     elif extensao in ['jpg', 'jpeg', 'png']:
         nome_imagem = nome_ficheiro
@@ -56,6 +64,11 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
         url_imagem = f"https://{blob_service_client.account_name}.blob.core.windows.net/miniaturas/{nome_imagem}"
     
     
+    # Nota: Se for um .docx ou .xlsx, o código ignora a extração 
+    # e o url_imagem fica vazio
+    
+    
+    # Prepara o documento (formato JSON) para ser guardado no Cosmos DB
     url_ficheiro = f"https://{blob_service_client.account_name}.blob.core.windows.net/ficheiros-originais/{nome_ficheiro}"
     apontamento = {
         "id": str(uuid.uuid4()),
@@ -69,5 +82,7 @@ def tratar_ficheiro(nome_ficheiro,dados_ficheiro):
         "url_ficheiro": url_ficheiro,
         "url_imagem": url_imagem
     }
+    
+    # Insere o registo na tabela
     tabela.create_item(apontamento)
     return True   

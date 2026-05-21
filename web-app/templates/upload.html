@@ -22,7 +22,7 @@
 
                 <div class="grupo-input">
                     <label for="escola">Escola Superior</label>
-                    <select id="escola" name="escola" required class="select-form"></select>
+                    <select id="escola" name="escola" required class="select-form">
                         <option value="" disabled selected>Seleciona a Escola...</option>
                         {% for escola in dados_escola.keys() %}
                             <option value="{{ escola }}">{{ escola }}</option>
@@ -32,21 +32,21 @@
 
                 <div class="grupo-input">
                     <label for="curso">Curso</label>
-                    <select id="curso" name="curso" required disabled style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; background: #f9f9f9;">
+                    <select id="curso" name="curso" required disabled class="select-form">
                         <option value="" disabled selected>Primeiro seleciona uma escola...</option>
                     </select>
                 </div>
 
                 <div class="grupo-input">
                     <label for="ano">Ano Letivo</label>
-                    <select id="ano" name="ano" required disabled style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; background: #f9f9f9;">
+                    <select id="ano" name="ano" required disabled class="select-form">
                         <option value="" disabled selected>Primeiro seleciona um curso...</option>
                     </select>
                 </div>
 
                 <div class="grupo-input">
                     <label for="disciplina">Disciplina</label>
-                    <select id="disciplina" name="disciplina" required disabled class="select-form"></select>
+                    <select id="disciplina" name="disciplina" required disabled class="select-form">
                         <option value="" disabled selected>Primeiro seleciona o ano letivo...</option>
                     </select>
                 </div>
