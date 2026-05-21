@@ -23,11 +23,24 @@ jobs:
       with:
         python-version: '3.10'
 
-    - name: Build using AppService-Build
-      uses: azure/appservice-build@v2
+    - name: Setup Python
+      uses: actions/setup-python@v5
       with:
-        platform: python
-        platform-version: '3.10'
+          python-version: '3.11'
+    - name: Install dependencies
+      run: |
+        pushd './web-app'
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        popd
+
+    - name: Deploy to Azure Functions
+      uses: Azure/functions-action@v1
+      id: fa
+      with:
+        app-name: ntworker-3f5d627f
+        package: './web-app'
+        publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_39A08FE917D5442C98A65B8E58E5FB8D }}
 
     - name: Run Azure webapp deploy action using publish profile credentials
       uses: azure/webapps-deploy@v2

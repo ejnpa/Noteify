@@ -104,7 +104,7 @@ resource "azurerm_cosmosdb_sql_container" "coll_users" {
 
 # 4. Azure Container Registry 
 resource "azurerm_container_registry" "acr" {
-  name                = "noteifyreg${local.sufixo}2026"
+  name                = "noteifyreg${local.sufixo}"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
   sku                 = "Basic"
@@ -221,7 +221,7 @@ output "chave_do_cosmos" {
 
 # GERA AUTOMATICAMENTE O FICHEIRO .ENV COM AS NOVAS CHAVES
 resource "local_file" "env_local" {
-  filename = "${path.module}/web-app/.env" # Altera para "${path.module}/web-app/.env" se a tua pasta do Flask for subpasta
+  filename = "${path.module}/web-app/.env" 
   content  = <<EOT
 AZURE_STORAGE_CONNECTION_STRING="${azurerm_storage_account.storage.primary_connection_string}"
 COSMOS_DB_CONNECTION_STRING="${azurerm_cosmosdb_account.cosmos.primary_sql_connection_string}"
