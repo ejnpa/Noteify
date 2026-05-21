@@ -1,4 +1,7 @@
-name: Deploy Noteify Worker to Azure Function App
+# Docs for the Azure Web Apps Deploy action: https://go.microsoft.com/fwlink/?linkid=2134798
+# More GitHub Actions for Azure: https://go.microsoft.com/fwlink/?linkid=2135048
+
+name: Azure App Service - ntworker-3f5d627f(Production), Build and deploy Python app
 
 on:
   push:
@@ -10,25 +13,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    # checkout the repo
     - name: 'Checkout Github Action'
-      uses: actions/checkout@v4
+      uses: actions/checkout@master
 
-    - name: Setup Python
-      uses: actions/setup-python@v5
+
+    - name: Set up Python version
+      uses: actions/setup-python@v1
       with:
         python-version: '3.11'
 
-    - name: Install dependencies
-      run: |
-        pushd './worker'
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        popd
-
-    - name: Deploy to Azure Functions
-      uses: Azure/functions-action@v1
-      id: fa
+    - name: Build using AppService-Build
+      uses: azure/appservice-build@v2
       with:
-        app-name: 'ntworker-3f5d627f'
-        package: './worker'
-        publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_39A08FE917D5442C98A65B8E58E5FB8D }}
+        platform: python
+        platform-version: '3.11'
+
+    - name: Run Azure webapp deploy action using publish profile credentials
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: ntworker-3f5d627f
+        slot-name: Production
+        publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_F89A458E93894454B92DC12A9FD51AD1 }}
+
